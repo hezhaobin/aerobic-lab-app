@@ -1,0 +1,456 @@
+{
+  "plan_id": "aerobic-2026-12",
+  "version": 1,
+  "effective_date": "2026-12-14",
+  "title": "Eight-week aerobic adaptation",
+  "days": [
+    {
+      "date": "2026-12-14",
+      "week": 1,
+      "title": "Easy run",
+      "km": 5,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-15",
+      "week": 1,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-16",
+      "week": 1,
+      "title": "Baseline submaximal test",
+      "km": 8,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-17",
+      "week": 1,
+      "title": "Recovery run + optional PT",
+      "km": 4,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-18",
+      "week": 1,
+      "title": "Medium aerobic run",
+      "km": 8,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-19",
+      "week": 1,
+      "title": "Parkrun",
+      "km": 7,
+      "detail": "Controlled RPE 5–6. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-20",
+      "week": 1,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-21",
+      "week": 2,
+      "title": "Easy run",
+      "km": 6,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-22",
+      "week": 2,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-23",
+      "week": 2,
+      "title": "3 × 5 min threshold; 2 min jog",
+      "km": 8,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-24",
+      "week": 2,
+      "title": "Recovery run + optional PT",
+      "km": 5,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-25",
+      "week": 2,
+      "title": "Medium aerobic run",
+      "km": 8,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-26",
+      "week": 2,
+      "title": "Parkrun",
+      "km": 8,
+      "detail": "Hard if recovered. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-27",
+      "week": 2,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-28",
+      "week": 3,
+      "title": "Easy run",
+      "km": 7,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-29",
+      "week": 3,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-30",
+      "week": 3,
+      "title": "3 × 8 min threshold; 2 min jog",
+      "km": 9,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2026-12-31",
+      "week": 3,
+      "title": "Recovery run + optional PT",
+      "km": 4,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-01",
+      "week": 3,
+      "title": "Medium aerobic run",
+      "km": 9,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-02",
+      "week": 3,
+      "title": "Parkrun",
+      "km": 8,
+      "detail": "Moderate RPE 5–6. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-03",
+      "week": 3,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-04",
+      "week": 4,
+      "title": "Easy run",
+      "km": 5,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-05",
+      "week": 4,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-06",
+      "week": 4,
+      "title": "Repeat submaximal test",
+      "km": 8,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-07",
+      "week": 4,
+      "title": "Recovery run + optional PT",
+      "km": 3,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-08",
+      "week": 4,
+      "title": "Medium aerobic run",
+      "km": 7,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-09",
+      "week": 4,
+      "title": "Parkrun",
+      "km": 7,
+      "detail": "Easy social run. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-10",
+      "week": 4,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-11",
+      "week": 5,
+      "title": "Easy run",
+      "km": 6,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-12",
+      "week": 5,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-13",
+      "week": 5,
+      "title": "4 × 6 min threshold; 2 min jog",
+      "km": 9,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-14",
+      "week": 5,
+      "title": "Recovery run + optional PT",
+      "km": 4,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-15",
+      "week": 5,
+      "title": "Medium aerobic run",
+      "km": 9,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-16",
+      "week": 5,
+      "title": "Parkrun",
+      "km": 8,
+      "detail": "Controlled RPE 6. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-17",
+      "week": 5,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-18",
+      "week": 6,
+      "title": "Easy run",
+      "km": 7,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-19",
+      "week": 6,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-20",
+      "week": 6,
+      "title": "4 × 3 min controlled intervals; 2 min jog",
+      "km": 9,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-21",
+      "week": 6,
+      "title": "Recovery run + optional PT",
+      "km": 5,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-22",
+      "week": 6,
+      "title": "Medium aerobic run",
+      "km": 9,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-23",
+      "week": 6,
+      "title": "Parkrun",
+      "km": 8,
+      "detail": "Moderate RPE 5–6. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-24",
+      "week": 6,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-25",
+      "week": 7,
+      "title": "Easy run",
+      "km": 7,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-26",
+      "week": 7,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-27",
+      "week": 7,
+      "title": "3 × 5 min threshold; 2 min jog",
+      "km": 9,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-28",
+      "week": 7,
+      "title": "Recovery run + optional PT",
+      "km": 5,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-29",
+      "week": 7,
+      "title": "Medium aerobic run",
+      "km": 10,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-30",
+      "week": 7,
+      "title": "Parkrun",
+      "km": 8,
+      "detail": "Hard if recovered. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-01-31",
+      "week": 7,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-01",
+      "week": 8,
+      "title": "Easy run",
+      "km": 5,
+      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-02",
+      "week": 8,
+      "title": "Swim + yoga",
+      "km": 0,
+      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-03",
+      "week": 8,
+      "title": "Final submaximal test",
+      "km": 8,
+      "detail": "Test weeks: 15 min easy warm-up + 30 min constant easy pace; distance approximate. Other weeks: easy warm-up and cool-down; threshold RPE 6–7; intervals RPE 7–8, never exhaustive. Prefer after work.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-04",
+      "week": 8,
+      "title": "Recovery run + optional PT",
+      "km": 4,
+      "detail": "RPE 2–3. PT-approved low-volume strength only if recovered; move to Wednesday or omit if sore.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-05",
+      "week": 8,
+      "title": "Medium aerobic run",
+      "km": 8,
+      "detail": "Comfortable RPE 2–3; moderate duration, not intensity. Shorten before hard parkrun.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-06",
+      "week": 8,
+      "title": "Parkrun",
+      "km": 7,
+      "detail": "Optional benchmark if recovered. Distance includes warm-up and cool-down.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    },
+    {
+      "date": "2027-02-07",
+      "week": 8,
+      "title": "Rest",
+      "km": 0,
+      "detail": "Full rest or gentle walking.",
+      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+    }
+  ]
+}

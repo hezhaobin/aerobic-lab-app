@@ -1,0 +1,7 @@
+.DS_Store
+*.fit
+*.FIT
+*.zip
+*backup*.json
+training-review.md
+tests.csv

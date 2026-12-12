@@ -1,0 +1,47 @@
+# Aerobic Lab — prototype 0.1
+
+Mobile-first, local-data PWA. No external dependencies, accounts, analytics or server-side health-data storage. Intended for Chrome on Android and modern desktop browsers. This is a training diary, not a medical device.
+
+## Preview on your Mac
+
+Extract the ZIP in `~/Documents/www/`, then:
+
+```sh
+cd ~/Documents/www/aerobic-lab
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000 in Chrome. Do not open index.html directly with file://; modules, IndexedDB and service workers need an appropriate origin. Stop the server with Ctrl-C.
+
+## Publish to GitHub Pages
+
+Create an empty public GitHub repository named `aerobic-lab` (do not add a README). Then:
+
+```sh
+cd ~/Documents/www/aerobic-lab
+git init -b main
+git add .
+git commit -m 'Initial Aerobic Lab prototype'
+git remote add origin https://github.com/YOUR_USERNAME/aerobic-lab.git
+git push -u origin main
+```
+
+In GitHub Settings → Pages, choose Deploy from a branch, main, / (root), Save. Open `https://YOUR_USERNAME.github.io/aerobic-lab/` on your Pixel using Chrome. Once loaded, use Chrome's menu to install the app or add it to your home screen. The app caches its shell and plan for offline use after successful loading and service worker installation. Test offline mode before relying on it. No Mac server is needed after deployment. Public GitHub Pages exposes the plan and source code; never commit your backups, FIT files or personal logs.
+
+## Training plan
+
+`plan.json` is the initial eight-week schedule, starting Monday December 14, 2026. Weekly distances: 32, 35, 37, 30, 36, 38, 39, 32 km. Wednesday quality, Friday easy medium run, Saturday parkrun, Sunday rest. Tuesday swim and gentle yoga. PT strength optional, subject to recovery. Test weeks use approximately 45 minutes including warm-up; distance is flexible. Hard parkrun only when well recovered. The plan is provisional, with RPE/talk test rather than a fixed HR ceiling. Do not compensate for missed mileage.
+
+To revise: keep plan_id for revisions of the same block, increment integer version, edit future dates, retain original dates for completed workouts, and push plan.json. The app checks for a newer version of the same block at launch, or use Data → Check GitHub plan. Manual JSON import also accepts a new block ID. Completed prescriptions are retained by date and previous plans archived in backups. Future schedules are not automatically adapted. No background push notifications. A new block can be loaded manually or via Check GitHub plan. If app code changes, bump the cache name in sw.js; close/reopen tabs if an old service worker remains active.
+
+## Submaximal tests
+
+Use 15 minutes easy warm-up and 30 minutes at a repeatable comfortable pace. Import a Garmin FIT or ZIP and select the elapsed-time offset and duration. Press Fill HR, verify pace, date and sensor manually, then save. The app calculates time-weighted mean HR for each half, ignoring gaps longer than 15 seconds, and rejects windows with less than 80% HR coverage in either half. Pauses can still bias results; use an uninterrupted test. Drift = 100 × (second-half HR − first-half HR)/first-half HR. This is not a diagnostic threshold test. The parser handles common FIT activity record fields and ZIP stored/deflate entries, not all FIT message types, CRC validation, ZIP64 or arbitrary archives. It does not retain the raw file. Older Android browsers may lack deflate-raw support; use extracted FIT or manual entry instead.
+
+## Local data
+
+IndexedDB is scoped to each browser profile and origin. Localhost and GitHub Pages are separate; Mac and Pixel are separate. Transfer via JSON backup and restore. Restore replaces all current local data. Back up regularly; storage may be removed by browser cleanup. The app provides manual running activity logs, daily energy/soreness/sleep, test charts, CSV test export, Markdown review (includes full JSON), calendar ICS and JSON backup. No automatic Garmin Connect sync or full activity analysis. Do not publish exported records. Calendar updates are manual reimports and may duplicate entries depending on calendar software.
+
+## Prototype status
+
+JavaScript syntax checked with Node 22. FIT and ZIP decoding checked on four user-provided activity files (not included here); the coverage guard correctly rejected one interrupted sample window. Full UI, service worker, storage and installation have not been tested end-to-end on Android hardware. Use noncritical sample records first and verify backups. No automated coaching, advanced lagged statistics, native Android package or automatic cross-device sync in this version.
