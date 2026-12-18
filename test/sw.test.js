@@ -19,10 +19,10 @@ function load({ online = true, existing = [] } = {}) {
   const ctx = {
     self: { registration: { scope: origin + '/' }, addEventListener: (t, f) => { handlers[t] = f; }, clients: { claim: async () => {} } },
     location: { origin }, caches, URL, Response: class { static error() { return 'ERR'; } },
-    fetch: async () => (online ? { ok: true, clone() { return 'copy'; } } : Promise.reject(new TypeError('offline'))),
+    fetch: async (_r, opts) => { ctx.lastFetchOpts = opts; return online ? { ok: true, clone() { return 'copy'; } } : Promise.reject(new TypeError('offline')); },
   };
   vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), ctx);
-  return { handlers, stores };
+  return { handlers, stores, ctx };
 }
 const req = (path, method = 'GET', origin = 'https://example.test') => ({ url: origin + path, method });
 async function run(h, request) {
@@ -32,29 +32,30 @@ async function run(h, request) {
 }
 
 test('only known shell files are intercepted and cached', async () => {
-  const { handlers, stores } = load();
+  const { handlers, stores, ctx } = load();
   assert.equal(await run(handlers, req('/random/thing.json')), null);
   assert.equal(await run(handlers, req('/plan.json', 'POST')), null);
   assert.equal(await run(handlers, req('/plan.json', 'GET', 'https://other.test')), null);
   await run(handlers, req('/plan.json?cache=1'));
+  assert.equal(ctx.lastFetchOpts.cache, 'no-cache');
   await run(handlers, req('/plan.json?cache=2'));
-  assert.deepEqual([...stores.get('aerobic-lab-v3').keys()], ['https://example.test/plan.json']);
+  assert.deepEqual([...stores.get('aerobic-lab-v4').keys()], ['https://example.test/plan.json']);
 });
 
 test('falls back to the cached copy offline, errors when never cached', async () => {
   const online = load();
   await run(online.handlers, req('/app.js'));
-  const cached = online.stores.get('aerobic-lab-v3').get('https://example.test/app.js');
+  const cached = online.stores.get('aerobic-lab-v4').get('https://example.test/app.js');
   const off = load({ online: false });
-  off.stores.set('aerobic-lab-v3', new Map([['https://example.test/app.js', cached]]));
+  off.stores.set('aerobic-lab-v4', new Map([['https://example.test/app.js', cached]]));
   assert.equal(await run(off.handlers, req('/app.js?x=1')), cached);
   assert.equal(await run(off.handlers, req('/style.css')), 'ERR');
 });
 
 test('activate deletes only older aerobic-lab caches', async () => {
-  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', 'aerobic-lab-v3', 'other-app'] });
+  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', 'aerobic-lab-v4', 'other-app'] });
   let p; handlers.activate({ waitUntil: x => { p = x; } }); await p;
-  assert.deepEqual([...stores.keys()].sort(), ['aerobic-lab-v3', 'other-app']);
+  assert.deepEqual([...stores.keys()].sort(), ['aerobic-lab-v4', 'other-app']);
 });
 
 test('every precached file exists', async () => {

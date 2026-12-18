@@ -1,5 +1,5 @@
 // Bump VERSION whenever any cached file changes; old caches are deleted on activate.
-const VERSION = 3;
+const VERSION = 4;
 const CACHE_PREFIX = 'aerobic-lab-';
 const CACHE = `${CACHE_PREFIX}v${VERSION}`;
 const ASSETS = [
@@ -10,7 +10,10 @@ const ASSETS = [
 // Only these paths are ever cached, so the cache cannot grow beyond the shell.
 const KNOWN = new Set(ASSETS.map(a => new URL(a, self.registration.scope).pathname));
 
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+// skipWaiting: a new worker takes over as soon as it installs instead of waiting for every tab to close.
+self.addEventListener('install', e => e.waitUntil(
+  caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()),
+));
 
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
@@ -23,7 +26,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || !KNOWN.has(url.pathname)) return;
   const key = url.origin + url.pathname; // ignore query strings so ?x=1 variants share one entry
   e.respondWith(
-    fetch(e.request)
+    // no-cache = always revalidate with the server (cheap 304), so Pages' 10-minute max-age cannot serve stale code
+    fetch(e.request, { cache: 'no-cache' })
       .then(r => {
         if (r.ok) {
           const copy = r.clone();
