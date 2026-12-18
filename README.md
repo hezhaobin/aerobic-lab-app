@@ -30,7 +30,7 @@ In GitHub Settings → Pages, choose Deploy from a branch, main, / (root), Save.
 
 ## Training plan
 
-`plan.json` is the initial eight-week schedule, starting Monday December 14, 2026. Weekly distances: 32, 35, 37, 30, 36, 38, 39, 32 km. Wednesday quality, Friday easy medium run, Saturday parkrun, Sunday rest. Tuesday swim and gentle yoga. PT strength optional, subject to recovery. Test weeks use approximately 45 minutes including warm-up; distance is flexible. Hard parkrun only when well recovered. The plan is provisional, with RPE/talk test rather than a fixed HR ceiling. Do not compensate for missed mileage.
+`plan.json` is the initial eight-week schedule, starting Monday December 14, 2026. Weekly distances: 32, 35, 37, 30, 36, 38, 39, 32 km. Wednesday quality, Friday easy medium run, Saturday parkrun (4-week rotation: aerobic progression, controlled threshold, competitive 5K, easy social run; week 1 = 2026-12-19), Sunday rest. Tuesday swim and gentle yoga. PT strength optional, subject to recovery. Test weeks use approximately 45 minutes including warm-up; distance is flexible. Hard parkrun only when well recovered. The plan is provisional, with RPE/talk test rather than a fixed HR ceiling. Do not compensate for missed mileage.
 
 To revise: keep plan_id for revisions of the same block, increment integer version, edit future dates, retain original dates for completed workouts, and push plan.json. The app checks for a newer version of the same block at launch, or use Data → Check GitHub plan. Manual JSON import also accepts a new block ID. Completed prescriptions are retained by date and previous plans archived in backups. Future schedules are not automatically adapted. No background push notifications. A new block can be loaded manually or via Check GitHub plan. If app code changes, bump the cache name in sw.js; close/reopen tabs if an old service worker remains active.
 
@@ -45,3 +45,7 @@ IndexedDB is scoped to each browser profile and origin. Localhost and GitHub Pag
 ## Prototype status
 
 JavaScript syntax checked with Node 22. FIT and ZIP decoding checked on four user-provided activity files (not included here); the coverage guard correctly rejected one interrupted sample window. Full UI, service worker, storage and installation have not been tested end-to-end on Android hardware. Use noncritical sample records first and verify backups. No automated coaching, advanced lagged statistics, native Android package or automatic cross-device sync in this version.
+
+## Code layout and tests
+
+`app.js` is the entry point (events, rendering glue). `lib/` holds pure helpers (`util`, `plan`, `state`, `exports`), the IndexedDB wrapper (`db`) and HTML templates (`views`). `fit.js` is the FIT/ZIP parser. `sw.js` precaches the files listed in its `ASSETS` array and caches nothing else; bump `VERSION` in `sw.js` and add any new file to `ASSETS` whenever you change cached files. Run `npm test` (Node 20+, no dependencies) to check the plan schedule, parsing, exports and service-worker caching rules. VT1 heart rate is editable under Data → Settings and stored locally.

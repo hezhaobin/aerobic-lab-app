@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { esc, drift, avg, pace, dateLocal } from '../lib/util.js';
+import { validate, planStatus } from '../lib/plan.js';
+import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS } from '../lib/state.js';
+import { testsCsv, planIcs } from '../lib/exports.js';
+import { windowStats } from '../fit.js';
+
+const plan = JSON.parse(readFileSync(new URL('../plan.json', import.meta.url)));
+
+test('util', () => {
+  assert.equal(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
+  assert.equal(drift({ hr1: 140, hr2: 147 }), 5);
+  assert.equal(avg({ hr1: 140, hr2: 150 }), 145);
+  assert.equal(pace(345), '5:45');
+  assert.equal(pace(359.6), '6:00'); // used to render 5:60
+  assert.equal(dateLocal(new Date(2026, 11, 5)), '2026-12-05');
+});
+
+test('plan.json is valid', () => {
+  assert.equal(validate(plan), plan);
+  assert.equal(plan.days.length, 56);
+});
+
+test('validate rejects malformed plans', () => {
+  assert.throws(() => validate(null), /schema/);
+  assert.throws(() => validate({ ...plan, version: '2' }), /schema/);
+  assert.throws(() => validate({ ...plan, days: [] }), /schema/);
+  const dup = { ...plan, days: [plan.days[0], plan.days[0]] };
+  assert.throws(() => validate(dup), /workout/);
+  assert.throws(() => validate({ ...plan, days: [{ ...plan.days[0], km: -1 }] }), /workout/);
+});
+
+test('planStatus', () => {
+  const v = n => ({ plan_id: 'a', version: n });
+  assert.equal(planStatus(v(1), v(2)), 'newer');
+  assert.equal(planStatus(v(2), v(2)), 'current');
+  assert.equal(planStatus(v(3), v(2)), 'current');
+  assert.equal(planStatus(v(1), { plan_id: 'b', version: 9 }), 'other');
+  assert.equal(planStatus(null, v(1)), 'other');
+});
+
+test('submaximal test schedule is weeks 1, 4 and 8 on Wednesdays', () => {
+  const tests = plan.days.filter(d => /submaximal test/i.test(d.title));
+  assert.deepEqual(tests.map(d => [d.week, d.date]), [[1, '2026-12-16'], [4, '2027-01-06'], [8, '2027-02-03']]);
+  for (const d of tests) assert.equal(new Date(d.date + 'T00:00:00Z').getUTCDay(), 3);
+});
+
+test('parkrun rotates on a 4-week cycle starting 2026-12-19', () => {
+  const cycle = ['Aerobic progression', 'Controlled threshold', 'Competitive 5K', 'Easy social run'];
+  const runs = plan.days.filter(d => d.title.startsWith('Parkrun'));
+  assert.equal(runs.length, 8);
+  runs.forEach((d, i) => {
+    assert.ok(d.title.includes(cycle[i % 4]), `${d.date} ${d.title}`);
+    assert.equal(new Date(d.date + 'T00:00:00Z').getUTCDay(), 6);
+  });
+  assert.equal(runs[0].date, '2026-12-19');
+});
+
+test('withDefaults fills settings for old states and backups', () => {
+  const old = { tests: [], recovery: [], activities: [], completed: {}, plans: [], plan };
+  assert.deepEqual(withDefaults(old).settings, DEFAULT_SETTINGS);
+  assert.equal(withDefaults({ ...old, settings: { vt1: 150 } }).settings.vt1, 150);
+  assert.equal(validateBackup(old).settings.vt1, 147);
+  assert.throws(() => validateBackup({ ...old, tests: null }), /Invalid backup/);
+  assert.throws(() => validateBackup({ ...old, plan: null }), /schema/);
+  assert.equal(emptyState().settings.vt1, 147);
+});
+
+test('normalizeSettings', () => {
+  assert.deepEqual(normalizeSettings({ vt1: '152', vt1Source: ' lab ' }), { vt1: 152, vt1Source: 'lab' });
+  assert.deepEqual(normalizeSettings(new Map([['vt1', ''], ['vt1Source', '']])), { vt1: null, vt1Source: '' });
+  assert.throws(() => normalizeSettings({ vt1: '12' }), /between/);
+  assert.throws(() => normalizeSettings({ vt1: 'abc' }), /between/);
+});
+
+test('exports', () => {
+  const csv = testsCsv([{ date: '2026-12-16', pace: '5:45', hr1: 140, hr2: 147, rpe: 4, notes: 'say "hi"' }]);
+  assert.match(csv.split('\n')[1], /"143.5","5"/);
+  assert.match(csv, /"say ""hi"""/);
+  const ics = planIcs({ plan_id: 'p', days: [plan.days[0]] }, new Date('2026-12-17T10:00:00Z'));
+  assert.match(ics, /DTSTART;VALUE=DATE:20261214\r\nDTEND;VALUE=DATE:20261215/);
+  assert.match(ics, /DTSTAMP:20261217T100000Z/);
+});
+
+test('windowStats computes halves and drift, rejects gaps', () => {
+  const mk = hr => Array.from({ length: 46 * 60 }, (_, i) => ({ t: 1000 + i, hr: hr(i), speed: 3 }));
+  const s = windowStats(mk(i => (i < 30 * 60 ? 140 : 147)), 15, 30);
+  assert.equal(s.hr1, 140);
+  assert.equal(s.hr2, 147);
+  assert.equal(drift(s), 5);
+  assert.equal(s.pace, 333);
+  assert.throws(() => windowStats(mk(() => 140), 15, 40), /exceeds/);
+  const gappy = mk(() => 140).filter(r => (r.t - 1000) % 60 < 5 || (r.t - 1000) < 900);
+  assert.throws(() => windowStats(gappy, 15, 30), /coverage/);
+});

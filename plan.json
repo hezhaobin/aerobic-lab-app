@@ -1,6 +1,6 @@
 {
   "plan_id": "aerobic-2026-12",
-  "version": 1,
+  "version": 2,
   "effective_date": "2026-12-14",
   "title": "Eight-week aerobic adaptation",
   "days": [
@@ -9,7 +9,7 @@
       "week": 1,
       "title": "Easy run",
       "km": 5,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -47,9 +47,9 @@
     {
       "date": "2026-12-19",
       "week": 1,
-      "title": "Parkrun",
+      "title": "Parkrun: Aerobic progression (target RPE 5/10)",
       "km": 7,
-      "detail": "Controlled RPE 5–6. Distance includes warm-up and cool-down.",
+      "detail": "Start easy and accelerate gradually; finish controlled, around RPE 5. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -65,7 +65,7 @@
       "week": 2,
       "title": "Easy run",
       "km": 6,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -103,9 +103,9 @@
     {
       "date": "2026-12-26",
       "week": 2,
-      "title": "Parkrun",
+      "title": "Parkrun: Controlled threshold (target RPE 7/10)",
       "km": 8,
-      "detail": "Hard if recovered. Distance includes warm-up and cool-down.",
+      "detail": "Sustain a comfortably hard effort, around RPE 7. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -121,7 +121,7 @@
       "week": 3,
       "title": "Easy run",
       "km": 7,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -159,9 +159,9 @@
     {
       "date": "2027-01-02",
       "week": 3,
-      "title": "Parkrun",
+      "title": "Parkrun: Competitive 5K (target RPE 9/10)",
       "km": 8,
-      "detail": "Moderate RPE 5–6. Distance includes warm-up and cool-down.",
+      "detail": "Race hard only if fully recovered; otherwise drop to the threshold effort. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -177,7 +177,7 @@
       "week": 4,
       "title": "Easy run",
       "km": 5,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -215,9 +215,9 @@
     {
       "date": "2027-01-09",
       "week": 4,
-      "title": "Parkrun",
+      "title": "Parkrun: Easy social run (target RPE 3/10)",
       "km": 7,
-      "detail": "Easy social run. Distance includes warm-up and cool-down.",
+      "detail": "Recovery week: chat, stay relaxed, around RPE 3. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -233,7 +233,7 @@
       "week": 5,
       "title": "Easy run",
       "km": 6,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -271,9 +271,9 @@
     {
       "date": "2027-01-16",
       "week": 5,
-      "title": "Parkrun",
+      "title": "Parkrun: Aerobic progression (target RPE 5/10)",
       "km": 8,
-      "detail": "Controlled RPE 6. Distance includes warm-up and cool-down.",
+      "detail": "Start easy and accelerate gradually; finish controlled, around RPE 5. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -289,7 +289,7 @@
       "week": 6,
       "title": "Easy run",
       "km": 7,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -327,9 +327,9 @@
     {
       "date": "2027-01-23",
       "week": 6,
-      "title": "Parkrun",
+      "title": "Parkrun: Controlled threshold (target RPE 7/10)",
       "km": 8,
-      "detail": "Moderate RPE 5–6. Distance includes warm-up and cool-down.",
+      "detail": "Sustain a comfortably hard effort, around RPE 7. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -345,7 +345,7 @@
       "week": 7,
       "title": "Easy run",
       "km": 7,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -383,9 +383,9 @@
     {
       "date": "2027-01-30",
       "week": 7,
-      "title": "Parkrun",
+      "title": "Parkrun: Competitive 5K (target RPE 9/10)",
       "km": 8,
-      "detail": "Hard if recovered. Distance includes warm-up and cool-down.",
+      "detail": "Race hard only if fully recovered; otherwise drop to the threshold effort. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -401,7 +401,7 @@
       "week": 8,
       "title": "Easy run",
       "km": 5,
-      "detail": "RPE 2–3; full sentences. No HR ceiling until validated.",
+      "detail": "RPE 2–3; full sentences. Reference: lab-tested VT1 (2023) = 147 bpm; keep easy runs at or below it. RPE/talk test still governs.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
@@ -439,9 +439,9 @@
     {
       "date": "2027-02-06",
       "week": 8,
-      "title": "Parkrun",
+      "title": "Parkrun: Easy social run (target RPE 3/10)",
       "km": 7,
-      "detail": "Optional benchmark if recovered. Distance includes warm-up and cool-down.",
+      "detail": "Recovery week: chat, stay relaxed, around RPE 3. 4-week rotation. Distance includes warm-up and cool-down.",
       "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
     },
     {
