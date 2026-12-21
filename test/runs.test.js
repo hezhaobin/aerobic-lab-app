@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCsv, garminRuns, mergeRuns, runEffort, runsByDay } from '../lib/runs.js';
+import { energyRunsChart, view, TABS, trendWindow, TREND_RANGES } from '../lib/views.js';
+
+// Synthetic rows in Garmin Connect's "Activities → Export CSV" layout (not real data).
+const FULL = [
+  'Activity Type,Date,Favorite,Title,Distance,Calories,Time,Avg HR,Max HR,Steps,Total Descent',
+  'Running,2026-01-10 07:00:00,false,"Town - Easy Run","6.00","400","00:33:00","140","155","5,900","--"',
+  'Cycling,2026-01-10 12:00:00,false,"Bike","20.00","500","01:00:00","120","140","0","3"',
+  'Running,2026-01-11 08:00:00,false,"Town, ""Tempo""","8.50","600","00:40:30","155","175","7,800","12"',
+  'Treadmill Running,2026-01-11 18:00:00,false,"Cool-down","2.00","100","00:12:00","--","--","1,900","0"',
+  '',
+].join('\r\n');
+const DISTANCE_ONLY = 'Date,Distance\n2026-01-12 06:00:00,5.25\n2026-01-13 06:00:00,--\n';
+
+test('parseCsv handles quotes, doubled quotes, commas and CRLF', () => {
+  assert.deepEqual(parseCsv('a,"b,c","d ""e"""\r\n1,2,3\r\n'), [['a', 'b,c', 'd "e"'], ['1', '2', '3']]);
+});
+
+test('garminRuns reads a full export and keeps only running', () => {
+  const runs = garminRuns('\uFEFF' + FULL);
+  assert.equal(runs.length, 3);
+  assert.deepEqual(runs[0], { id: 'garmin:2026-01-10 07:00:00', source: 'garmin', date: '2026-01-10', km: 6, minutes: 33,
+    avgHr: 140, maxHr: 155, title: 'Town - Easy Run', rpe: null, notes: '' });
+  assert.equal(runs[1].title, 'Town, "Tempo"');
+  assert.equal(runs[1].minutes, 40.5);
+  assert.equal(runs[2].avgHr, null);
+});
+
+test('garminRuns reads a distance-only export and rejects unrelated files', () => {
+  const runs = garminRuns(DISTANCE_ONLY);
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].km, 5.25);
+  assert.equal(runs[0].minutes, null);
+  assert.throws(() => garminRuns('Name,Value\nx,1\n'), /Date and Distance/);
+});
+
+test('mergeRuns adds new runs, refreshes re-imports, keeps other-day manual entries and app-added RPE', () => {
+  const manual = { source: 'manual', date: '2026-01-09', km: 4, minutes: 25, rpe: 2, notes: 'treadmill' };
+  const first = mergeRuns([manual], garminRuns(FULL));
+  assert.equal(first.added, 3);
+  first.activities[1].rpe = 3; // user rates the easy run in the app
+  const again = mergeRuns(first.activities, garminRuns(FULL.replace('"6.00"', '"6.10"')));
+  assert.equal(again.added, 0);
+  assert.equal(again.updated, 3);
+  assert.equal(again.activities.length, 4);
+  assert.deepEqual(again.activities[0], manual);
+  assert.equal(again.activities[1].km, 6.1);
+  assert.equal(again.activities[1].rpe, 3);
+});
+
+test('effort uses avg HR vs VT1, then RPE, else unknown', () => {
+  assert.equal(runEffort({ avgHr: 147 }, 147), 'easy');
+  assert.equal(runEffort({ avgHr: 148, rpe: 2 }, 147), 'hard');
+  assert.equal(runEffort({ avgHr: 148, rpe: 2 }, null), 'easy');
+  assert.equal(runEffort({ rpe: 5 }, 147), 'hard');
+  assert.equal(runEffort({}, 147), 'unknown');
+});
+
+test('runsByDay sums distance and keeps the hardest effort', () => {
+  const days = runsByDay(garminRuns(FULL), 147);
+  assert.deepEqual(days.map(d => [d.date, d.km, d.effort]), [['2026-01-10', 6, 'easy'], ['2026-01-11', 10.5, 'hard']]);
+});
+
+test('energyRunsChart draws one bar per run day and one tap target per day with data', () => {
+  const recovery = [{ date: '2026-01-09', am: 6 }, { date: '2026-01-10', am: 7 }, { date: '2026-01-11', am: null }];
+  const svg = energyRunsChart(recovery, garminRuns(FULL), { key: 'am', label: '10 am energy', title: 'Morning energy /10' }, 147);
+  assert.equal((svg.match(/class="hit"/g) || []).length, 3);
+  assert.equal((svg.match(/<path d="M/g) || []).length, 2);
+  assert.match(svg, /Sun 2026-01-11 · no 10 am energy logged · Town, &quot;Tempo&quot;: 8.5 km, 41 min, avg HR 155 \(harder\) · Cool-down: 2 km, 12 min \(effort unknown\)/);
+  assert.match(energyRunsChart([], [], { key: 'am', title: 'X' }, 147), /no data yet/);
+});
+
+test('tabs: check-in, runs and the submax test live under Record, admin has no data entry', () => {
+  assert.deepEqual(TABS, ['Home', 'Plan', 'Record', 'Trends', 'Admin']);
+  const st = { tests: [], recovery: [], activities: [], completed: {}, plans: [], plan: { days: [], title: 'x', version: 1 }, settings: { vt1: 147 } };
+  assert.match(view('Record', st, 1, 'pm'), /id="recform"/);
+  assert.match(view('Record', st, 1, 'pm', 'runs'), /id="garmincsv"[\s\S]*id="activityform"/);
+  assert.match(view('Record', st, 1, 'pm', 'bogus'), /id="recform"/);
+  assert.match(view('Record', st, 1, 'pm', 'test'), /id="fit"[\s\S]*id="calculate"[\s\S]*id="testform"/);
+  assert.match(view('Home', st, 1), /data-tab="Record" data-record="test"/);
+  assert.doesNotMatch(view('Admin', st, 1), /garmincsv|activityform|recform|testform/);
+  assert.match(view('Admin', st, 1), /id="settingsform"/);
+  assert.match(view('Home', st, 1), /data-tab="Admin">Go to backups/);
+});
+
+test('imported runs override manual runs on the same day, keeping their RPE and notes', () => {
+  const manual = [
+    { source: 'manual', date: '2026-01-11', km: 8, minutes: 40, rpe: 6, avgHr: null, notes: 'windy tempo' },
+    { source: 'manual', date: '2026-01-11', km: 2, minutes: 12, rpe: 1, avgHr: null, notes: '' },
+    { date: '2026-01-10', km: 5.5, minutes: 30, rpe: 2, notes: 'older entry without source' },
+    { source: 'manual', date: '2026-01-15', km: 3, minutes: 20, rpe: 2, notes: 'no Garmin run this day' },
+  ];
+  const r = mergeRuns(manual, garminRuns(FULL));
+  assert.equal(r.replaced, 3);
+  assert.equal(r.added, 3);
+  assert.deepEqual(r.activities.map(a => [a.date, a.source, a.km]).sort(),
+    [['2026-01-10', 'garmin', 6], ['2026-01-11', 'garmin', 2], ['2026-01-11', 'garmin', 8.5], ['2026-01-15', 'manual', 3]]);
+  const tempo = r.activities.find(a => a.km === 8.5), cool = r.activities.find(a => a.km === 2);
+  assert.deepEqual([tempo.rpe, tempo.notes], [6, 'windy tempo']);
+  assert.deepEqual([cool.rpe, cool.notes], [1, '']);
+  assert.equal(r.activities.find(a => a.date === '2026-01-10').rpe, 2);
+  // importing again changes nothing further
+  const again = mergeRuns(r.activities, garminRuns(FULL));
+  assert.deepEqual([again.added, again.updated, again.replaced], [0, 3, 0]);
+  assert.equal(again.activities.find(a => a.km === 8.5).rpe, 6);
+});
+
+test('trendWindow covers whole Monday–Sunday weeks ending this week', () => {
+  assert.deepEqual(trendWindow('2026-12-21', 3), { start: '2026-12-07', end: '2026-12-27' }); // Monday
+  assert.deepEqual(trendWindow('2026-12-27', 3), { start: '2026-12-07', end: '2026-12-27' }); // Sunday
+  assert.deepEqual(trendWindow('2026-12-21', 3, 1), { start: '2026-11-30', end: '2026-12-20' });
+  assert.deepEqual(trendWindow('2026-12-21', 8), { start: '2026-11-02', end: '2026-12-27' });
+  assert.deepEqual(trendWindow('2026-12-21', 8, 4), { start: '2026-10-05', end: '2026-11-29' });
+  assert.deepEqual(TREND_RANGES, [{ weeks: 3, step: 1 }, { weeks: 8, step: 4 }]);
+});
+
+test('energyRunsChart limited to a window: one tap slot per day with data, empty windows still draw', () => {
+  const recovery = [{ date: '2026-01-04', am: 6 }, { date: '2026-01-10', am: 7 }];
+  const m = { key: 'am', label: '10 am energy', title: 'Morning energy /10' };
+  const svg = energyRunsChart(recovery, garminRuns(FULL), m, 147, { start: '2026-01-05', end: '2026-01-11' });
+  assert.equal((svg.match(/class="hit"/g) || []).length, 2); // 01-10 and 01-11; 01-04 is outside
+  assert.doesNotMatch(svg, /2026-01-04/);
+  const empty = energyRunsChart([], [], m, 147, { start: '2025-01-06', end: '2025-01-26' });
+  assert.match(empty, /No check-ins or runs in this period/);
+  assert.equal((empty.match(/stroke-dasharray/g) || []).length, 6); // 3 Mondays × 2 panels
+});

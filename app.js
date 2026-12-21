@@ -4,7 +4,8 @@ import { validate, planStatus } from './lib/plan.js';
 import { emptyState, withDefaults, validateBackup, normalizeSettings } from './lib/state.js';
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
-import { nav, view } from './lib/views.js';
+import { nav, view, TREND_RANGES } from './lib/views.js';
+import { garminRuns, mergeRuns } from './lib/runs.js';
 
 const $ = s => document.querySelector(s);
 const val = (f, n) => f.get(n);
@@ -15,6 +16,8 @@ let state = emptyState();
 let tab = 'Home';
 let week = 1;
 let metric = 'pm'; // Trends chart: am | pm | focus
+let recordSection = 'checkin'; // Record tab: checkin | runs | test
+const trend = { weeks: 3, offset: 0 }; // Trends window: weeks shown, weeks back from the current week
 let rows = null; // imported FIT records
 
 const save = () => saveState(state);
@@ -27,7 +30,7 @@ function download(name, data, type = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Status line on the Data tab, falling back to an alert elsewhere. */
+/** Status line on the Admin tab or Record → Runs, falling back to an alert elsewhere. */
 function message(s) {
   const e = $('#status');
   if (e) e.textContent = s;
@@ -125,13 +128,24 @@ document.addEventListener('visibilitychange', () => {
 
 function render() {
   $('#nav').innerHTML = nav(tab);
-  $('#main').innerHTML = view(tab, state, week, metric);
+  $('#main').innerHTML = view(tab, state, week, metric, recordSection, trend);
   bind();
   updateBackupStatus();
 }
 
 function bind() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+  document.querySelectorAll('[data-record]').forEach(b => b.onclick = () => {
+    recordSection = b.dataset.record;
+    if (b.dataset.tab) tab = b.dataset.tab;
+    render();
+  });
+  document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { trend.weeks = Number(b.dataset.range); render(); });
+  document.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => {
+    const step = TREND_RANGES.find(r => r.weeks === trend.weeks)?.step || 1;
+    trend.offset = Math.max(0, trend.offset + Number(b.dataset.shift) * step);
+    render();
+  });
   document.querySelectorAll('[data-metric]').forEach(b => b.onclick = () => { metric = b.dataset.metric; render(); });
   if ($('#prev')) $('#prev').onclick = () => { week--; render(); };
   if ($('#next')) $('#next').onclick = () => { week++; render(); };
@@ -196,10 +210,32 @@ function bind() {
   if ($('#activityform')) $('#activityform').onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    state.activities.push({ date: val(f, 'date'), km: num(f, 'km'), minutes: num(f, 'minutes'), rpe: num(f, 'rpe'), notes: val(f, 'notes') });
+    state.activities.push({
+      source: 'manual', date: val(f, 'date'), km: num(f, 'km'), minutes: num(f, 'minutes'), rpe: num(f, 'rpe'),
+      avgHr: val(f, 'avgHr') === '' ? null : num(f, 'avgHr'), notes: val(f, 'notes'),
+    });
     await save();
     render();
   };
+  if ($('#garmincsv')) $('#garmincsv').onchange = async e => {
+    try {
+      const runs = garminRuns(await e.target.files[0].text());
+      if (!runs.length) throw Error('No running activities with a date and distance found in that file.');
+      const { activities, added, updated, replaced } = mergeRuns(state.activities, runs);
+      state.activities = activities;
+      await save();
+      render();
+      message(`Imported ${added} new run${added === 1 ? '' : 's'}; ${updated} already imported and refreshed`
+        + (replaced ? `; ${replaced} manual run${replaced === 1 ? '' : 's'} replaced by Garmin data.` : '.'));
+    } catch (err) {
+      message(err.message);
+    }
+  };
+  document.querySelectorAll('[data-day]').forEach(r => r.onclick = () => {
+    document.querySelectorAll('.hit.sel').forEach(x => x.classList.remove('sel'));
+    r.classList.add('sel');
+    $('#daydetail').textContent = r.dataset.day;
+  });
   if ($('#settingsform')) $('#settingsform').onsubmit = async e => {
     e.preventDefault();
     try {

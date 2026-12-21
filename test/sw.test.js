@@ -39,23 +39,23 @@ test('only known shell files are intercepted and cached', async () => {
   await run(handlers, req('/plan.json?cache=1'));
   assert.equal(ctx.lastFetchOpts.cache, 'no-cache');
   await run(handlers, req('/plan.json?cache=2'));
-  assert.deepEqual([...stores.get('aerobic-lab-v4').keys()], ['https://example.test/plan.json']);
+  assert.deepEqual([...stores.get('aerobic-lab-v8').keys()], ['https://example.test/plan.json']);
 });
 
 test('falls back to the cached copy offline, errors when never cached', async () => {
   const online = load();
   await run(online.handlers, req('/app.js'));
-  const cached = online.stores.get('aerobic-lab-v4').get('https://example.test/app.js');
+  const cached = online.stores.get('aerobic-lab-v8').get('https://example.test/app.js');
   const off = load({ online: false });
-  off.stores.set('aerobic-lab-v4', new Map([['https://example.test/app.js', cached]]));
+  off.stores.set('aerobic-lab-v8', new Map([['https://example.test/app.js', cached]]));
   assert.equal(await run(off.handlers, req('/app.js?x=1')), cached);
   assert.equal(await run(off.handlers, req('/style.css')), 'ERR');
 });
 
 test('activate deletes only older aerobic-lab caches', async () => {
-  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', 'aerobic-lab-v4', 'other-app'] });
+  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', 'aerobic-lab-v8', 'other-app'] });
   let p; handlers.activate({ waitUntil: x => { p = x; } }); await p;
-  assert.deepEqual([...stores.keys()].sort(), ['aerobic-lab-v4', 'other-app']);
+  assert.deepEqual([...stores.keys()].sort(), ['aerobic-lab-v8', 'other-app']);
 });
 
 test('every precached file exists', async () => {

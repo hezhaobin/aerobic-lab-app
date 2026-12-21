@@ -2,3 +2,7 @@
 
 #toast{background:#21634e;color:#fff;padding:12px max(20px,calc((100% - 780px)/2));cursor:pointer}#toast[hidden]{display:none}
 .seg{margin:8px 0}.seg button.active{background:#21634e;color:#fff;border-color:#21634e}
+.hit{fill:transparent;cursor:pointer}.hit:hover,.hit.sel{fill:rgba(33,99,78,.08)}.legend{font-size:13px;color:#587267;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid;margin-right:4px;vertical-align:-1px}
+@media(max-width:420px){nav{padding:6px 4px;gap:0}nav button{padding:11px 7px;font-size:15px}}
+.window{margin:12px 0 4px;gap:8px}.window strong{font-size:15px;text-align:center}.window button:disabled{opacity:.4;cursor:default}
+.window{flex-wrap:nowrap}.window button{white-space:nowrap;padding:11px 10px}
