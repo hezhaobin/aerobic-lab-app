@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { esc, drift, avg, pace, dateLocal } from '../lib/util.js';
-import { validate, planStatus } from '../lib/plan.js';
+import { validate, planStatus, volume } from '../lib/plan.js';
+import { view } from '../lib/views.js';
 import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS } from '../lib/state.js';
 import { testsCsv, planIcs } from '../lib/exports.js';
 import { windowStats } from '../fit.js';
@@ -94,4 +95,45 @@ test('windowStats computes halves and drift, rejects gaps', () => {
   assert.throws(() => windowStats(mk(() => 140), 15, 40), /exceeds/);
   const gappy = mk(() => 140).filter(r => (r.t - 1000) % 60 < 5 || (r.t - 1000) < 900);
   assert.throws(() => windowStats(gappy, 15, 30), /coverage/);
+});
+
+test('swim sessions: weekly A/B/easy rotation on Tuesdays with sets, yd and 0 km', () => {
+  const swims = plan.days.filter(d => d.sets);
+  assert.deepEqual(swims.map(d => [d.date, d.title.split(' ')[1], d.yd]), [
+    ['2026-12-22', 'A:', 1100], ['2026-12-29', 'B:', 1300], ['2027-01-05', 'swim', 1000], ['2027-01-12', 'A:', 1100],
+    ['2027-01-19', 'B:', 1500], ['2027-01-26', 'A:', 1100], ['2027-02-02', 'swim', 1000]]);
+  for (const d of swims) {
+    assert.equal(new Date(d.date + 'T00:00:00Z').getUTCDay(), 2);
+    assert.equal(d.km, 0);
+  }
+  // the easy swims fall the day before the submaximal tests
+  const tests = plan.days.filter(d => /submaximal test/i.test(d.title)).map(d => d.date);
+  for (const d of swims.filter(x => x.title.startsWith('Easy swim'))) {
+    const next = new Date(Date.parse(d.date) + 86400000).toISOString().slice(0, 10);
+    assert.ok(tests.includes(next), d.date);
+  }
+});
+
+test('validate accepts optional yd and sets, rejects malformed ones', () => {
+  const day = { ...plan.days[0] };
+  const one = extra => ({ ...plan, days: [{ ...day, ...extra }] });
+  assert.ok(validate(one({ yd: 1100, sets: [{ name: 'Main', dist: '6 × 100 yd' }] })));
+  assert.throws(() => validate(one({ yd: -1 })), /swim distance/);
+  assert.throws(() => validate(one({ sets: 'x' })), /sets/);
+  assert.throws(() => validate(one({ sets: [{ name: 'Main' }] })), /sets/);
+  assert.throws(() => validate(one({ sets: [{ name: 'Main', dist: '1', note: 3 }] })), /sets/);
+});
+
+test('volume and set tables in the Plan tab and calendar', () => {
+  assert.equal(volume({ km: 5 }), '5 km');
+  assert.equal(volume({ km: 0, yd: 1100 }), '1,100 yd');
+  assert.equal(volume({ km: 3, yd: 500 }), '500 yd + 3 km');
+  const st = { tests: [], recovery: [], activities: [], completed: {}, plans: [], plan, settings: { vt1: 147 } };
+  const wk2 = view('Plan', st, 2);
+  assert.match(wk2, /Swim A: speed &amp; technique \(baseline\) \+ yoga · 1,100 yd/);
+  assert.match(wk2, /<table class="sets">[\s\S]*Main set<\/th><td>6 × 100 yd<\/td><td>1:55–2:00 each, leave every 2:30/);
+  assert.match(view('Plan', st, 1), /Swim \+ yoga · 0 km/); // completed week keeps the old session
+  const ics = planIcs({ plan_id: 'p', days: [plan.days.find(d => d.date === '2026-12-22')] }, new Date('2026-12-22T00:00:00Z'));
+  assert.match(ics, /SUMMARY:Swim A: speed & technique \(baseline\) \+ yoga 1\\,100 yd/);
+  assert.match(ics, /Main set: 6 × 100 yd — 1:55–2:00 each\\, leave every 2:30/);
 });

@@ -1,6 +1,6 @@
 {
   "plan_id": "aerobic-2026-12",
-  "version": 2,
+  "version": 3,
   "effective_date": "2026-12-14",
   "title": "Eight-week aerobic adaptation",
   "days": [
@@ -71,10 +71,38 @@
     {
       "date": "2026-12-22",
       "week": 2,
-      "title": "Swim + yoga",
+      "title": "Swim A: speed & technique (baseline) + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Speed and technique. Pace evenly; don't sprint the first reps. Note all six 100 times and strokes per 25 yd (aim ≤ 26). Baseline for the block. Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1100,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Technique",
+          "dist": "4 × 25 yd",
+          "note": "Catch-up drill, relaxed"
+        },
+        {
+          "name": "Main set",
+          "dist": "6 × 100 yd",
+          "note": "1:55–2:00 each, leave every 2:30"
+        },
+        {
+          "name": "Recovery",
+          "dist": "4 × 25 yd",
+          "note": "Easy breaststroke or freestyle"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100 yd",
+          "note": "Easy"
+        }
+      ]
     },
     {
       "date": "2026-12-23",
@@ -127,10 +155,43 @@
     {
       "date": "2026-12-29",
       "week": 3,
-      "title": "Swim + yoga",
+      "title": "Swim B: aerobic endurance + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Aerobic endurance. Steady stroke, no creeping stroke rate, controlled breathing; finish feeling you could swim another 200–400 yd.  Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1300,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Main set 1",
+          "dist": "400 yd",
+          "note": "Continuous relaxed freestyle"
+        },
+        {
+          "name": "Recovery",
+          "dist": "100 yd",
+          "note": "Breaststroke"
+        },
+        {
+          "name": "Main set 2",
+          "dist": "400 yd",
+          "note": "Continuous freestyle"
+        },
+        {
+          "name": "Recovery",
+          "dist": "100 yd",
+          "note": "Easy swimming"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100–200 yd",
+          "note": "Relaxed"
+        }
+      ]
     },
     {
       "date": "2026-12-30",
@@ -183,10 +244,33 @@
     {
       "date": "2027-01-05",
       "week": 4,
-      "title": "Swim + yoga",
+      "title": "Easy swim + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Easy maintenance: the submaximal test is tomorrow morning, so keep this effortless or skip it. Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1000,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Technique",
+          "dist": "4 × 25 yd",
+          "note": "Catch-up drill"
+        },
+        {
+          "name": "Continuous",
+          "dist": "600 yd",
+          "note": "Easy, relaxed"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100 yd",
+          "note": "Easy"
+        }
+      ]
     },
     {
       "date": "2027-01-06",
@@ -239,10 +323,38 @@
     {
       "date": "2027-01-12",
       "week": 5,
-      "title": "Swim + yoga",
+      "title": "Swim A: speed & technique + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Speed and technique. Pace evenly; don't sprint the first reps. Note all six 100 times and strokes per 25 yd (aim ≤ 26). Step up only if the last A had all six at 1:55–2:00, the last within ~3 s of the first and ≤ 26 strokes/25; otherwise repeat 1:55–2:00 leaving on 2:30. Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1100,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Technique",
+          "dist": "4 × 25 yd",
+          "note": "Catch-up drill, relaxed"
+        },
+        {
+          "name": "Main set",
+          "dist": "6 × 100 yd",
+          "note": "1:53–1:58, or leave every 2:25 (see step-up rule)"
+        },
+        {
+          "name": "Recovery",
+          "dist": "4 × 25 yd",
+          "note": "Easy breaststroke or freestyle"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100 yd",
+          "note": "Easy"
+        }
+      ]
     },
     {
       "date": "2027-01-13",
@@ -295,10 +407,43 @@
     {
       "date": "2027-01-19",
       "week": 6,
-      "title": "Swim + yoga",
+      "title": "Swim B: aerobic endurance + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Aerobic endurance. Steady stroke, no creeping stroke rate, controlled breathing; finish feeling you could swim another 200–400 yd. Swim 2 × 500 only if week 3 finished with 200–400 yd in reserve and a steady stroke; otherwise repeat 2 × 400 (1,300 yd). Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1500,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Main set 1",
+          "dist": "500 yd",
+          "note": "Continuous relaxed freestyle"
+        },
+        {
+          "name": "Recovery",
+          "dist": "100 yd",
+          "note": "Breaststroke"
+        },
+        {
+          "name": "Main set 2",
+          "dist": "500 yd",
+          "note": "Continuous freestyle"
+        },
+        {
+          "name": "Recovery",
+          "dist": "100 yd",
+          "note": "Easy swimming"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100–200 yd",
+          "note": "Relaxed"
+        }
+      ]
     },
     {
       "date": "2027-01-20",
@@ -351,10 +496,38 @@
     {
       "date": "2027-01-26",
       "week": 7,
-      "title": "Swim + yoga",
+      "title": "Swim A: speed & technique (benchmark) + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Speed and technique. Pace evenly; don't sprint the first reps. Note all six 100 times and strokes per 25 yd (aim ≤ 26). Benchmark: compare times and stroke counts with the 12-22 baseline. Step up only if the last A had all six at 1:55–2:00, the last within ~3 s of the first and ≤ 26 strokes/25; otherwise repeat 1:55–2:00 leaving on 2:30. Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1100,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Technique",
+          "dist": "4 × 25 yd",
+          "note": "Catch-up drill, relaxed"
+        },
+        {
+          "name": "Main set",
+          "dist": "6 × 100 yd",
+          "note": "Your current targets, leave every 2:25–2:30"
+        },
+        {
+          "name": "Recovery",
+          "dist": "4 × 25 yd",
+          "note": "Easy breaststroke or freestyle"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100 yd",
+          "note": "Easy"
+        }
+      ]
     },
     {
       "date": "2027-01-27",
@@ -407,10 +580,33 @@
     {
       "date": "2027-02-02",
       "week": 8,
-      "title": "Swim + yoga",
+      "title": "Easy swim + yoga",
       "km": 0,
-      "detail": "25–35 min easy swim; 20–30 min gentle yoga.",
-      "alternative": "Rest or gentle walking if fatigued; do not make up missed distance."
+      "detail": "Easy maintenance: the submaximal test is tomorrow morning, so keep this effortless or skip it. Then 20–30 min gentle yoga.",
+      "alternative": "Easy maintenance swim (200 easy, 600 continuous easy, 100 cool-down) or skip if tired; do not make up missed swims.",
+      "yd": 1000,
+      "sets": [
+        {
+          "name": "Warm-up",
+          "dist": "200 yd",
+          "note": "Easy freestyle"
+        },
+        {
+          "name": "Technique",
+          "dist": "4 × 25 yd",
+          "note": "Catch-up drill"
+        },
+        {
+          "name": "Continuous",
+          "dist": "600 yd",
+          "note": "Easy, relaxed"
+        },
+        {
+          "name": "Cool-down",
+          "dist": "100 yd",
+          "note": "Easy"
+        }
+      ]
     },
     {
       "date": "2027-02-03",

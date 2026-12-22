@@ -6,3 +6,4 @@
 @media(max-width:420px){nav{padding:6px 4px;gap:0}nav button{padding:11px 7px;font-size:15px}}
 .window{margin:12px 0 4px;gap:8px}.window strong{font-size:15px;text-align:center}.window button:disabled{opacity:.4;cursor:default}
 .window{flex-wrap:nowrap}.window button{white-space:nowrap;padding:11px 10px}
+.sets{margin:6px 0 10px;font-size:14px}.sets th,.sets td{padding:5px 6px;vertical-align:top}.sets th{font-weight:600;white-space:nowrap}.sets td:nth-child(2){white-space:nowrap}
