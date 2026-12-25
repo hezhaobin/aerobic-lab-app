@@ -7,3 +7,5 @@
 .window{margin:12px 0 4px;gap:8px}.window strong{font-size:15px;text-align:center}.window button:disabled{opacity:.4;cursor:default}
 .window{flex-wrap:nowrap}.window button{white-space:nowrap;padding:11px 10px}
 .sets{margin:6px 0 10px;font-size:14px}.sets th,.sets td{padding:5px 6px;vertical-align:top}.sets th{font-weight:600;white-space:nowrap}.sets td:nth-child(2){white-space:nowrap}
+.checks,.checkins{list-style:none;padding:0;margin:8px 0}.checkins li{margin:0 0 6px}.checkins button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d3ddd8;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:inherit}.checkins .note{display:block;margin-top:4px;color:#4d5c56;font-style:italic}tr.note td{color:#4d5c56;font-style:italic;font-size:13px;padding-top:0}.small{font-size:13px}label.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0}label.check input{width:auto}table.tests td,table.tests th{white-space:nowrap}table.tests small{color:#4d5c56}
+table.tests tr.note td{white-space:normal}

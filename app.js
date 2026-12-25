@@ -1,7 +1,8 @@
 import { parseFIT, unzipFIT, windowStats } from './fit.js';
-import { dateLocal, drift, pace } from './lib/util.js';
+import { dateLocal, pace } from './lib/util.js';
+import { parsePace, testMetrics, GRADES } from './lib/testmetrics.js';
 import { validate, planStatus } from './lib/plan.js';
-import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues } from './lib/state.js';
+import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues, testValues } from './lib/state.js';
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
@@ -133,6 +134,18 @@ function render() {
   updateBackupStatus();
 }
 
+/** Live summary under the test form: drift, decoupling, pace vs target and grade. */
+function testSummary() {
+  const hr1 = Number($('#hr1').value), hr2 = Number($('#hr2').value);
+  if (!hr1 || !hr2) { $('#testsummary').textContent = 'Drift, decoupling and grade appear here.'; return; }
+  const m = testMetrics({ pace: $('#pace').value, pace1: parsePace($('#pace1').value), pace2: parsePace($('#pace2').value), hr1, hr2, discount: $('#discount').checked });
+  const sign = x => (x > 0 ? '+' : '') + x;
+  const bits = [`HR drift ${m.drift}%`];
+  if (m.decoupling != null) bits.push(`decoupling ${m.decoupling}%`, `pace ${sign(m.paceDev)}% vs target`, `2nd half ${sign(m.split)}%`);
+  bits.push(`${GRADES[m.grade].mark} ${GRADES[m.grade].label}`);
+  $('#testsummary').textContent = bits.join(' · ');
+}
+
 function bind() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
   document.querySelectorAll('[data-record]').forEach(b => b.onclick = () => {
@@ -173,25 +186,40 @@ function bind() {
       const s = windowStats(rows, Number($('#offset').value), Number($('#duration').value));
       $('#hr1').value = s.hr1;
       $('#hr2').value = s.hr2;
-      $('#importstatus').textContent = `Recorded mean pace approximately ${s.pace ? pace(s.pace) : 'unknown'}/km; verify target pace and sensor.`;
-      $('#drift').textContent = `HR drift: ${drift(s).toFixed(1)}%`;
+      $('#pace1').value = s.pace1 ? pace(s.pace1) : '';
+      $('#pace2').value = s.pace2 ? pace(s.pace2) : '';
+      $('#importstatus').textContent = s.pace1 && s.pace2
+        ? `Filled from the FIT file: ${pace(s.pace1)} then ${pace(s.pace2)} /km. Check the target pace and sensor.`
+        : 'Filled HR from the FIT file; it has no usable speed data, so enter the actual paces by hand.';
+      testSummary();
     } catch (e) {
       $('#importstatus').textContent = e.message;
     }
   };
   if ($('#testform')) {
-    $('#testform').oninput = () => {
-      const a = Number($('#hr1').value), b = Number($('#hr2').value);
-      if (a && b) $('#drift').textContent = `HR drift: ${drift({ hr1: a, hr2: b }).toFixed(1)}%`;
+    $('#testform').oninput = testSummary;
+    const fillTest = () => {
+      const date = $('#date').value, { exists, discount, values } = testValues(state.tests, date);
+      if (exists) for (const [k, v] of Object.entries(values)) $('#' + k).value = v;
+      else for (const k of ['pace1', 'pace2', 'hr1', 'hr2', 'rpe', 'conditions', 'notes']) $('#' + k).value = '';
+      $('#discount').checked = discount;
+      $('#teststatus').textContent = exists ? `Editing the saved test for ${date}. Saving replaces it.` : '';
+      $('#testsave').textContent = exists ? 'Update test' : 'Save test';
+      testSummary();
     };
+    $('#date').onchange = fillTest;
+    fillTest();
     $('#testform').onsubmit = async e => {
       e.preventDefault();
-      const f = new FormData(e.target);
-      state.tests.push({
-        date: val(f, 'date'), pace: val(f, 'pace'), hr1: num(f, 'hr1'), hr2: num(f, 'hr2'), rpe: num(f, 'rpe'),
+      const f = new FormData(e.target), t = {
+        date: val(f, 'date'), pace: val(f, 'pace'), pace1: parsePace(val(f, 'pace1')), pace2: parsePace(val(f, 'pace2')),
+        hr1: num(f, 'hr1'), hr2: num(f, 'hr2'), rpe: num(f, 'rpe'), discount: f.has('discount'),
         sensor: val(f, 'sensor'), conditions: val(f, 'conditions'), notes: val(f, 'notes'),
         offset: Number($('#offset').value), duration: Number($('#duration').value),
-      });
+      };
+      state.tests = state.tests.filter(x => x.date !== t.date);
+      state.tests.push(t);
+      state.tests.sort((x, y) => x.date.localeCompare(y.date));
       await save();
       tab = 'Trends';
       render();
@@ -206,6 +234,11 @@ function bind() {
     };
     $('#date').onchange = fillCheckin;
     fillCheckin();
+    document.querySelectorAll('[data-editday]').forEach(b => b.onclick = () => {
+      $('#date').value = b.dataset.editday;
+      fillCheckin();
+      $('#recform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
   if ($('#recform')) $('#recform').onsubmit = async e => {
     e.preventDefault();

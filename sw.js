@@ -1,10 +1,10 @@
 // Bump VERSION whenever any cached file changes; old caches are deleted on activate.
-const VERSION = 10;
+const VERSION = 11;
 const CACHE_PREFIX = 'aerobic-lab-';
 const CACHE = `${CACHE_PREFIX}v${VERSION}`;
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './fit.js',
-  './lib/util.js', './lib/plan.js', './lib/state.js', './lib/db.js', './lib/exports.js', './lib/views.js', './lib/runs.js',
+  './lib/util.js', './lib/plan.js', './lib/state.js', './lib/db.js', './lib/exports.js', './lib/views.js', './lib/runs.js', './lib/testmetrics.js',
   './plan.json', './manifest.json', './icon-192.png', './icon-512.png',
 ];
 // Only these paths are ever cached, so the cache cannot grow beyond the shell.

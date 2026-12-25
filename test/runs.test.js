@@ -126,3 +126,25 @@ test('energyRunsChart limited to a window: one tap slot per day with data, empty
   assert.match(empty, /No check-ins or runs in this period/);
   assert.equal((empty.match(/stroke-dasharray/g) || []).length, 6); // 3 Mondays × 2 panels
 });
+
+test('notes are visible: recent check-ins, runs table and tap-a-day details', async () => {
+  const { recentCheckins, energyRunsChart, ENERGY_METRICS } = await import('../lib/views.js');
+  const rec = [
+    { date: '2026-12-22', am: 7, pm: 5, focus: 6, sore: 3, sleep: 7.5, notes: 'cold run felt heavy' },
+    { date: '2026-12-01', am: 6, pm: 6, focus: 6, sore: 2, notes: 'too old to list' },
+  ];
+  const list = recentCheckins(rec, '2026-12-25');
+  assert.match(list, /data-editday="2026-12-22"/);
+  assert.match(list, /cold run felt heavy/);
+  assert.doesNotMatch(list, /too old to list/);
+  assert.match(recentCheckins([], '2026-12-25'), /None in the last 3 weeks/);
+  const runs = [{ id: 'm1', source: 'manual', date: '2026-12-22', km: 6, minutes: 34, avgHr: 140, rpe: 3, notes: 'windy' }];
+  const svg = energyRunsChart(rec, runs, ENERGY_METRICS.find(m => m.key === 'pm'), 147, { start: '2026-12-07', end: '2026-12-27' });
+  assert.match(svg, /Note: “cold run felt heavy”/);
+  assert.match(svg, /— “windy”/);
+  const { view } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  const st = emptyState();
+  st.activities = runs;
+  assert.match(view('Record', st, 1, 'pm', 'runs'), /<tr class="note"><td colspan="6">windy<\/td><\/tr>/);
+});

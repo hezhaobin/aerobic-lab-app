@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { esc, drift, avg, pace, dateLocal } from '../lib/util.js';
 import { validate, planStatus, volume } from '../lib/plan.js';
 import { view } from '../lib/views.js';
-import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS, checkinValues } from '../lib/state.js';
+import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS, checkinValues, testValues } from '../lib/state.js';
 import { testsCsv, planIcs } from '../lib/exports.js';
 import { windowStats } from '../fit.js';
 
@@ -92,6 +92,8 @@ test('windowStats computes halves and drift, rejects gaps', () => {
   assert.equal(s.hr2, 147);
   assert.equal(drift(s), 5);
   assert.equal(s.pace, 333);
+  assert.equal(s.pace1, 333);
+  assert.equal(s.pace2, 333);
   assert.throws(() => windowStats(mk(() => 140), 15, 40), /exceeds/);
   const gappy = mk(() => 140).filter(r => (r.t - 1000) % 60 < 5 || (r.t - 1000) < 900);
   assert.throws(() => windowStats(gappy, 15, 30), /coverage/);
@@ -150,4 +152,25 @@ test('checkinValues loads a saved day, blanks otherwise', () => {
   const miss = checkinValues(rec, '2026-12-23');
   assert.equal(miss.exists, false);
   assert.ok(Object.values(miss.values).every(v => v === ''));
+});
+
+test('windowStats gives each half its own pace', () => {
+  const rows = Array.from({ length: 46 * 60 }, (_, i) => ({ t: 1000 + i, hr: 140, speed: i < 30 * 60 ? 3 : 2.5 }));
+  const s = windowStats(rows, 15, 30);
+  assert.equal(s.pace1, 333);
+  assert.equal(s.pace2, 400);
+  const noSpeed = rows.map(r => ({ ...r, speed: null }));
+  assert.equal(windowStats(noSpeed, 15, 30).pace1, null);
+});
+
+test('testValues shows actual paces as m:ss and keeps the discount flag', () => {
+  const tests = [{ date: '2026-12-16', pace: '5:35', pace1: 333, pace2: 340, hr1: 140, hr2: 146, rpe: 4, discount: true, notes: 'cold' }];
+  const v = testValues(tests, '2026-12-16');
+  assert.equal(v.exists, true);
+  assert.equal(v.discount, true);
+  assert.equal(v.values.pace1, '5:33');
+  assert.equal(v.values.pace2, '5:40');
+  assert.equal(v.values.hr2, '146');
+  assert.equal(testValues(tests, '2027-01-06').exists, false);
+  assert.equal(testValues([{ date: 'x', pace: '5:35', hr1: 1, hr2: 2 }], 'x').values.pace1, '');
 });
