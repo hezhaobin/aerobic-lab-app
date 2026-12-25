@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { esc, drift, avg, pace, dateLocal } from '../lib/util.js';
 import { validate, planStatus, volume } from '../lib/plan.js';
 import { view } from '../lib/views.js';
-import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS } from '../lib/state.js';
+import { withDefaults, validateBackup, normalizeSettings, emptyState, DEFAULT_SETTINGS, checkinValues } from '../lib/state.js';
 import { testsCsv, planIcs } from '../lib/exports.js';
 import { windowStats } from '../fit.js';
 
@@ -136,4 +136,18 @@ test('volume and set tables in the Plan tab and calendar', () => {
   const ics = planIcs({ plan_id: 'p', days: [plan.days.find(d => d.date === '2026-12-22')] }, new Date('2026-12-22T00:00:00Z'));
   assert.match(ics, /SUMMARY:Swim A: speed & technique \(baseline\) \+ yoga 1\\,100 yd/);
   assert.match(ics, /Main set: 6 × 100 yd — 1:55–2:00 each\\, leave every 2:30/);
+});
+
+test('checkinValues loads a saved day, blanks otherwise', () => {
+  const rec = [{ date: '2026-12-22', am: 7, pm: 5, focus: 6, sore: 3, sleep: 7.5, resthr: null, notes: 'cold run felt heavy' }];
+  const hit = checkinValues(rec, '2026-12-22');
+  assert.equal(hit.exists, true);
+  assert.equal(hit.values.am, '7');
+  assert.equal(hit.values.sleep, '7.5');
+  assert.equal(hit.values.resthr, '');
+  assert.equal(hit.values.vo2, '');
+  assert.equal(hit.values.notes, 'cold run felt heavy');
+  const miss = checkinValues(rec, '2026-12-23');
+  assert.equal(miss.exists, false);
+  assert.ok(Object.values(miss.values).every(v => v === ''));
 });

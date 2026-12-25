@@ -1,7 +1,7 @@
 import { parseFIT, unzipFIT, windowStats } from './fit.js';
 import { dateLocal, drift, pace } from './lib/util.js';
 import { validate, planStatus } from './lib/plan.js';
-import { emptyState, withDefaults, validateBackup, normalizeSettings } from './lib/state.js';
+import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues } from './lib/state.js';
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
@@ -196,6 +196,16 @@ function bind() {
       tab = 'Trends';
       render();
     };
+  }
+  if ($('#recform')) {
+    const fillCheckin = () => {
+      const date = $('#date').value, { exists, values } = checkinValues(state.recovery, date);
+      for (const [k, v] of Object.entries(values)) $('#' + k).value = v;
+      $('#checkinstatus').textContent = exists ? `Editing the saved check-in for ${date}. Saving replaces it.` : (date ? `No check-in saved for ${date} yet.` : '');
+      $('#recsave').textContent = exists ? 'Update daily record' : 'Save daily record';
+    };
+    $('#date').onchange = fillCheckin;
+    fillCheckin();
   }
   if ($('#recform')) $('#recform').onsubmit = async e => {
     e.preventDefault();

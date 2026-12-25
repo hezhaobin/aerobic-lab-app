@@ -1,5 +1,5 @@
 // Bump VERSION whenever any cached file changes; old caches are deleted on activate.
-const VERSION = 9;
+const VERSION = 10;
 const CACHE_PREFIX = 'aerobic-lab-';
 const CACHE = `${CACHE_PREFIX}v${VERSION}`;
 const ASSETS = [
