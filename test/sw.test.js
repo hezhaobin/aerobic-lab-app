@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { appVersion, versionLabel } from '../lib/util.js';
+
+// The current cache name, as sw.js builds it from VERSION and RELEASED.
+const SRC = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const CUR = `aerobic-lab-v${/const VERSION = (\d+);/.exec(SRC)[1]}-${/const RELEASED = '([\d-]+)';/.exec(SRC)[1]}`;
 
 // Run sw.js against a minimal fake service-worker environment.
 function load({ online = true, existing = [] } = {}) {
@@ -39,23 +44,23 @@ test('only known shell files are intercepted and cached', async () => {
   await run(handlers, req('/plan.json?cache=1'));
   assert.equal(ctx.lastFetchOpts.cache, 'no-cache');
   await run(handlers, req('/plan.json?cache=2'));
-  assert.deepEqual([...stores.get('aerobic-lab-v11').keys()], ['https://example.test/plan.json']);
+  assert.deepEqual([...stores.get(CUR).keys()], ['https://example.test/plan.json']);
 });
 
 test('falls back to the cached copy offline, errors when never cached', async () => {
   const online = load();
   await run(online.handlers, req('/app.js'));
-  const cached = online.stores.get('aerobic-lab-v11').get('https://example.test/app.js');
+  const cached = online.stores.get(CUR).get('https://example.test/app.js');
   const off = load({ online: false });
-  off.stores.set('aerobic-lab-v11', new Map([['https://example.test/app.js', cached]]));
+  off.stores.set(CUR, new Map([['https://example.test/app.js', cached]]));
   assert.equal(await run(off.handlers, req('/app.js?x=1')), cached);
   assert.equal(await run(off.handlers, req('/style.css')), 'ERR');
 });
 
 test('activate deletes only older aerobic-lab caches', async () => {
-  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', 'aerobic-lab-v11', 'other-app'] });
+  const { handlers, stores } = load({ existing: ['aerobic-lab-v1', 'aerobic-lab-v2', CUR, 'other-app'] });
   let p; handlers.activate({ waitUntil: x => { p = x; } }); await p;
-  assert.deepEqual([...stores.keys()].sort(), ['aerobic-lab-v11', 'other-app']);
+  assert.deepEqual([...stores.keys()].sort(), [CUR, 'other-app']);
 });
 
 test('every precached file exists', async () => {
@@ -63,4 +68,14 @@ test('every precached file exists', async () => {
   const list = [...src.match(/const ASSETS = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1] || 'index.html');
   const { existsSync } = await import('node:fs');
   for (const f of list) assert.ok(existsSync(new URL('../' + f, import.meta.url)), f);
+});
+
+test('cache name carries version and release date, and the page reads them back', () => {
+  assert.match(CUR, /^aerobic-lab-v\d+-\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(appVersion(['other-app', 'aerobic-lab-v11', 'aerobic-lab-v12-2026-12-25']), { version: 12, released: '2026-12-25' });
+  assert.deepEqual(appVersion(['aerobic-lab-v11']), { version: 11, released: null });
+  assert.equal(appVersion(['other-app']), null);
+  assert.equal(versionLabel({ version: 12, released: '2026-12-25' }, { plan_id: 'aerobic-2026-12', version: 3 }),
+    'App v12 · updated 2026-12-25 · Plan aerobic-2026-12 v3');
+  assert.equal(versionLabel(null, null), 'App: no offline copy installed');
 });

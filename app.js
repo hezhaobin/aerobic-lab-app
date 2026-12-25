@@ -1,5 +1,5 @@
 import { parseFIT, unzipFIT, windowStats } from './fit.js';
-import { dateLocal, pace } from './lib/util.js';
+import { dateLocal, pace, appVersion, versionLabel } from './lib/util.js';
 import { parsePace, testMetrics, GRADES } from './lib/testmetrics.js';
 import { validate, planStatus } from './lib/plan.js';
 import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues, testValues } from './lib/state.js';
@@ -130,6 +130,7 @@ document.addEventListener('visibilitychange', () => {
 function render() {
   $('#nav').innerHTML = nav(tab);
   $('#main').innerHTML = view(tab, state, week, metric, recordSection, trend);
+  showVersion();
   bind();
   updateBackupStatus();
 }
@@ -144,6 +145,17 @@ function testSummary() {
   if (m.decoupling != null) bits.push(`decoupling ${m.decoupling}%`, `pace ${sign(m.paceDev)}% vs target`, `2nd half ${sign(m.split)}%`);
   bits.push(`${GRADES[m.grade].mark} ${GRADES[m.grade].label}`);
   $('#testsummary').textContent = bits.join(' · ');
+}
+
+let installedApp; // undefined until read; null when no offline copy is installed
+async function readAppVersion() {
+  try { installedApp = 'caches' in self ? appVersion(await caches.keys()) : null; } catch { installedApp = null; }
+  showVersion();
+}
+function showVersion() {
+  if (installedApp === undefined) return;
+  const text = versionLabel(installedApp, state?.plan);
+  document.querySelectorAll('[data-appver]').forEach(el => { el.textContent = text; });
 }
 
 function bind() {
@@ -339,7 +351,12 @@ try {
   }
   week = state.plan.days.find(d => d.date === dateLocal())?.week || 1;
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.warn);
+    navigator.serviceWorker.ready.then(readAppVersion);
+    navigator.serviceWorker.addEventListener('controllerchange', readAppVersion);
+  }
+  readAppVersion();
   checkPlanAtLaunch();
 } catch (e) {
   $('#main').textContent = 'Unable to initialize: ' + e.message + ' — serve this app over localhost or HTTPS.';
