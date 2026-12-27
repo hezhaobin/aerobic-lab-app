@@ -6,7 +6,7 @@ import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinVal
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
-import { garminRuns, mergeRuns } from './lib/runs.js';
+import { garminRuns, mergeRuns, deleteManualRun } from './lib/runs.js';
 
 const $ = s => document.querySelector(s);
 const val = (f, n) => f.get(n);
@@ -272,6 +272,18 @@ function bind() {
     await save();
     render();
   };
+  document.querySelectorAll('[data-delrun]').forEach(b => b.onclick = async () => {
+    const run = state.activities[Number(b.dataset.delrun)];
+    if (!run || !confirm(`Delete the manual run on ${run.date} (${run.km} km)? This can't be undone.`)) return;
+    try {
+      state.activities = deleteManualRun(state.activities, Number(b.dataset.delrun)).activities;
+      await save();
+      render();
+      message(`Deleted the manual run on ${run.date} (${run.km} km).`);
+    } catch (err) {
+      message(err.message);
+    }
+  });
   if ($('#garmincsv')) $('#garmincsv').onchange = async e => {
     try {
       const runs = garminRuns(await e.target.files[0].text());

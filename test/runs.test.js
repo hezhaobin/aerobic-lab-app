@@ -148,3 +148,26 @@ test('notes are visible: recent check-ins, runs table and tap-a-day details', as
   st.activities = runs;
   assert.match(view('Record', st, 1, 'pm', 'runs'), /<tr class="note"><td colspan="6">windy<\/td><\/tr>/);
 });
+
+test('only manual runs can be deleted, and the Runs table offers delete only for them', async () => {
+  const { deleteManualRun } = await import('../lib/runs.js');
+  const { view } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  const acts = [
+    { id: 'garmin:1', source: 'garmin', date: '2026-12-21', km: 5.3 },
+    { source: 'manual', date: '2026-12-21', km: 4, rpe: 2 },
+    { date: '2026-12-20', km: 3 }, // older manual entry without a source
+  ];
+  const r = deleteManualRun(acts, 1);
+  assert.equal(r.run.km, 4);
+  assert.deepEqual(r.activities.map(a => a.km), [5.3, 3]);
+  assert.equal(deleteManualRun(acts, 2).activities.length, 2);
+  assert.throws(() => deleteManualRun(acts, 0), /Only manually entered/);
+  assert.throws(() => deleteManualRun(acts, 9), /Only manually entered/);
+  const st = emptyState();
+  st.activities = acts;
+  const html = view('Record', st, 1, 'pm', 'runs');
+  assert.equal((html.match(/data-delrun=/g) || []).length, 2);
+  assert.match(html, /data-delrun="1" aria-label="Delete manual run on 2026-12-21, 4 km"/);
+  assert.doesNotMatch(html, /data-delrun="0"/);
+});
