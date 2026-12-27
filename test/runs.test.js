@@ -171,3 +171,52 @@ test('only manual runs can be deleted, and the Runs table offers delete only for
   assert.match(html, /data-delrun="1" aria-label="Delete manual run on 2026-12-21, 4 km"/);
   assert.doesNotMatch(html, /data-delrun="0"/);
 });
+
+test('fitRun summarises FIT records: local start, distance, moving time, HR', async () => {
+  const { fitRun } = await import('../lib/runs.js');
+  // 2026-12-26 14:33:57 UTC as a FIT timestamp; 20 min at 3 m/s, a 5-minute pause, then 10 min more.
+  const t0 = Date.UTC(2026, 11, 26, 14, 33, 57) / 1000 - 631065600;
+  const rows = [];
+  for (let i = 0; i <= 1200; i += 5) rows.push({ t: t0 + i, hr: 140, km: i * 3 / 1000, speed: 3 });
+  for (let i = 1500; i <= 2100; i += 5) rows.push({ t: t0 + i, hr: 160, km: (i - 300) * 3 / 1000, speed: 3 });
+  rows.push({ t: t0 + 2101, hr: 175, km: 5.4, speed: 3 });
+  const r = fitRun(rows, -360); // US Central: UTC-6
+  assert.equal(r.id, 'garmin:2026-12-26 08:33:57');
+  assert.equal(r.date, '2026-12-26');
+  assert.equal(r.km, 5.4);
+  assert.equal(r.minutes, 30); // the 300 s gap is a pause
+  assert.equal(r.avgHr, 147); // time-weighted: 20 min at 140, 10 min at 160
+  assert.equal(r.maxHr, 175);
+  assert.equal(r.source, 'garmin');
+  // Late-evening runs keep their local date.
+  assert.equal(fitRun([{ t: t0 + 9 * 3600, km: 0 }, { t: t0 + 9 * 3600 + 5, km: 0.2 }], -360).date, '2026-12-26');
+  assert.throws(() => fitRun([{ t: t0, hr: 120 }, { t: t0 + 5, hr: 121 }], -360), /No distance/);
+});
+
+test('a CSV row and a FIT file of one activity merge into one run, in either order', async () => {
+  const { mergeRuns } = await import('../lib/runs.js');
+  const csvRun = { id: 'garmin:2026-12-26 08:33:57', source: 'garmin', date: '2026-12-26', km: 9.07, minutes: 46.6, avgHr: 155, title: 'Goal Pace Repeats', rpe: null, notes: '' };
+  const warmup = { id: 'garmin:2026-12-26 08:15:34', source: 'garmin', date: '2026-12-26', km: 2.31, minutes: 16.5, title: 'Easy', rpe: null, notes: '' };
+  // FIT start stamp a second off, distance a hair different: still the same run.
+  const fit = { id: 'garmin:2026-12-26 08:33:58', source: 'garmin', date: '2026-12-26', km: 9.1, minutes: 46.3, avgHr: 155, title: 'Run', rpe: null, notes: '' };
+  const a = mergeRuns(mergeRuns([], [csvRun, warmup]).activities.map(x => (x.km === 9.07 ? { ...x, rpe: 7 } : x)), [fit]);
+  assert.equal(a.added, 0);
+  assert.equal(a.updated, 1);
+  assert.equal(a.activities.length, 2);
+  const main = a.activities.find(x => x.km > 9);
+  assert.equal(main.title, 'Goal Pace Repeats');
+  assert.equal(main.rpe, 7);
+  assert.equal(main.id, csvRun.id);
+  const b = mergeRuns(mergeRuns([], [fit]).activities, [csvRun, warmup]);
+  assert.equal(b.activities.length, 2);
+  assert.equal(b.activities.find(x => x.km > 9).title, 'Goal Pace Repeats');
+  // Two equal runs in one file stay two.
+  const twin = { ...csvRun, id: 'garmin:2026-12-26 17:00:00' };
+  assert.equal(mergeRuns([], [csvRun, twin]).activities.length, 2);
+});
+
+test('the Runs import takes CSV, FIT and ZIP, several at once', async () => {
+  const { view } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  assert.match(view('Record', emptyState(), 1, 'pm', 'runs'), /id="garmincsv" type="file" accept="\.csv,text\/csv,\.fit,\.zip" multiple/);
+});

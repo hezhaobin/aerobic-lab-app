@@ -6,7 +6,7 @@ import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinVal
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
-import { garminRuns, mergeRuns, deleteManualRun } from './lib/runs.js';
+import { garminRuns, mergeRuns, deleteManualRun, fitRun } from './lib/runs.js';
 
 const $ = s => document.querySelector(s);
 const val = (f, n) => f.get(n);
@@ -285,18 +285,29 @@ function bind() {
     }
   });
   if ($('#garmincsv')) $('#garmincsv').onchange = async e => {
-    try {
-      const runs = garminRuns(await e.target.files[0].text());
-      if (!runs.length) throw Error('No running activities with a date and distance found in that file.');
-      const { activities, added, updated, replaced } = mergeRuns(state.activities, runs);
-      state.activities = activities;
-      await save();
-      render();
-      message(`Imported ${added} new run${added === 1 ? '' : 's'}; ${updated} already imported and refreshed`
-        + (replaced ? `; ${replaced} manual run${replaced === 1 ? '' : 's'} replaced by Garmin data.` : '.'));
-    } catch (err) {
-      message(err.message);
+    const runs = [], skipped = [];
+    for (const file of e.target.files) {
+      try {
+        const name = file.name.toLowerCase(), buf = await file.arrayBuffer();
+        if (name.endsWith('.csv')) {
+          const rs = garminRuns(new TextDecoder().decode(buf));
+          if (!rs.length) throw Error('no running activities with a date and distance');
+          runs.push(...rs);
+        } else if (name.endsWith('.zip') || name.endsWith('.fit')) {
+          runs.push(fitRun(parseFIT(name.endsWith('.zip') ? await unzipFIT(buf) : buf)));
+        } else throw Error('not a CSV, FIT or ZIP file');
+      } catch (err) {
+        skipped.push(`${file.name}: ${err.message}`);
+      }
     }
+    if (!runs.length) { message(`Nothing imported. ${skipped.join('; ')}`); return; }
+    const { activities, added, updated, replaced } = mergeRuns(state.activities, runs);
+    state.activities = activities;
+    await save();
+    render();
+    message(`Imported ${added} new run${added === 1 ? '' : 's'}; ${updated} already imported and refreshed`
+      + (replaced ? `; ${replaced} manual run${replaced === 1 ? '' : 's'} replaced by Garmin data` : '')
+      + (skipped.length ? `. Skipped ${skipped.join('; ')}.` : '.'));
   };
   document.querySelectorAll('[data-day]').forEach(r => r.onclick = () => {
     document.querySelectorAll('.hit.sel').forEach(x => x.classList.remove('sel'));

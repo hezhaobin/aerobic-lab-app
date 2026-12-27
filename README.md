@@ -34,6 +34,10 @@ In GitHub Settings → Pages, choose Deploy from a branch, main, / (root), Save.
 
 To revise: keep plan_id for revisions of the same block, increment integer version, edit future dates, retain original dates for completed workouts, and push plan.json. The app checks for a newer version of the same block at launch, or use Admin → Check GitHub plan. Manual JSON import also accepts a new block ID. Completed prescriptions are retained by date and previous plans archived in backups. Future schedules are not automatically adapted. No background push notifications. A new block can be loaded manually or via Check GitHub plan. If app code changes, bump the cache name in sw.js; close/reopen tabs if an old service worker remains active.
 
+## Runs
+
+Record → Runs takes Garmin files, several at once: FIT or ZIP files exported one by one from the Garmin Connect phone app (open a run → export the original), or the Activities CSV from the Garmin Connect website (filter Running → Export CSV). A FIT file gives date, start time, distance, moving time (gaps over 15 s count as pauses) and average and maximum HR, but no title. The same activity imported both ways is kept once: runs match by start time, or by date and distance within 2% / 0.15 km. Imported runs replace manual runs on the same day and keep their RPE and notes. Manual runs can be deleted (✕); imported runs cannot, since the next import would restore them.
+
 ## Submaximal tests
 
 Use 15 minutes easy warm-up and 30 minutes at a repeatable comfortable pace. Import a Garmin FIT or ZIP and select the elapsed-time offset and duration. Press Fill HR, verify pace, date and sensor manually, then save. The app calculates time-weighted mean HR for each half, ignoring gaps longer than 15 seconds, and rejects windows with less than 80% HR coverage in either half. Pauses can still bias results; use an uninterrupted test. Drift = 100 × (second-half HR − first-half HR)/first-half HR. This is not a diagnostic threshold test.
