@@ -174,3 +174,13 @@ test('testValues shows actual paces as m:ss and keeps the discount flag', () => 
   assert.equal(testValues(tests, '2027-01-06').exists, false);
   assert.equal(testValues([{ date: 'x', pace: '5:35', hr1: 1, hr2: 2 }], 'x').values.pace1, '');
 });
+
+test('shared backup file is a dated .txt that Restore accepts', async () => {
+  const { sharedBackupName } = await import('../lib/util.js');
+  assert.equal(sharedBackupName(new Date(2026, 11, 30, 23, 59)), 'aerobic-backup-2026-12-30.txt');
+  const { view } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  const html = view('Admin', emptyState(), 1);
+  assert.match(html, /id="sharebackup" hidden/);
+  assert.match(html, /id="restore"[^>]*accept="[^"]*\.txt/);
+});

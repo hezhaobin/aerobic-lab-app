@@ -1,5 +1,5 @@
 import { parseFIT, unzipFIT, windowStats } from './fit.js';
-import { dateLocal, pace, appVersion, versionLabel } from './lib/util.js';
+import { dateLocal, pace, appVersion, versionLabel, sharedBackupName } from './lib/util.js';
 import { parsePace, testMetrics, GRADES } from './lib/testmetrics.js';
 import { validate, planStatus } from './lib/plan.js';
 import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues, testValues } from './lib/state.js';
@@ -118,6 +118,31 @@ async function exportBackup(event) {
     }
   } catch (error) {
     if (button.isConnected) message('Could not start backup: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/** Can this browser share a file through the system share sheet (Android → Drive)? */
+function canShareFiles() {
+  try {
+    return !!navigator.canShare && navigator.canShare({ files: [new File(['{}'], sharedBackupName(), { type: 'text/plain' })] });
+  } catch { return false; }
+}
+
+async function shareBackup(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const lastBackupAt = new Date().toISOString();
+    const file = new File([JSON.stringify({ ...state, lastBackupAt }, null, 2)], sharedBackupName(), { type: 'text/plain' });
+    await navigator.share({ files: [file], title: 'Aerobic Lab backup' });
+    state.lastBackupAt = lastBackupAt;
+    updateBackupStatus();
+    await save();
+    if (button.isConnected) message(`Shared ${file.name}. In Drive, pick your backup folder and save.`);
+  } catch (error) {
+    if (button.isConnected) message(error.name === 'AbortError' ? 'Share cancelled; no backup saved.' : 'Could not share the backup: ' + error.message);
   } finally {
     button.disabled = false;
   }
@@ -345,6 +370,7 @@ function bind() {
     }
   };
   if ($('#backup')) $('#backup').onclick = exportBackup;
+  if ($('#sharebackup') && canShareFiles()) { $('#sharebackup').hidden = false; $('#sharebackup').onclick = shareBackup; }
   if ($('#restore')) $('#restore').onchange = async e => {
     try {
       const s = validateBackup(JSON.parse(await e.target.files[0].text()));
