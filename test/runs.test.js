@@ -268,3 +268,23 @@ test('Trends buttons read 10 am, 3 pm, Focus, Soreness', async () => {
   assert.match(html, /data-metric="sore"/);
   assert.match(html, /aria-pressed="true" data-metric="sore">Soreness/);
 });
+
+test('Trends: one-line run legend and a Check-ins / Runs table switch', async () => {
+  const { view } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  const st = emptyState();
+  const today = new Date(); const p = n => String(n).padStart(2, '0');
+  const d = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
+  st.recovery = [{ date: d, am: 7, pm: 6, focus: 5, sore: 3, notes: 'tired' }];
+  st.activities = [{ id: 'garmin:x', source: 'garmin', date: d, km: 7.2, minutes: 39.2, avgHr: 137, title: 'Easy Run', notes: 'cold' }];
+  const checkins = view('Trends', st, 1, 'pm', 'checkin', { weeks: 3, offset: 0, table: 'checkins' });
+  assert.match(checkins, /Easy \(HR ≤ 147\)/);
+  assert.doesNotMatch(checkins, /RPE ≤ 3|Effort unknown|No HR/);
+  assert.match(checkins, /aria-pressed="true" data-trendtable="checkins"/);
+  assert.match(checkins, /<td colspan="5">tired<\/td>/);
+  const runs = view('Trends', st, 1, 'pm', 'checkin', { weeks: 3, offset: 0, table: 'runs' });
+  assert.match(runs, /aria-pressed="true" data-trendtable="runs"/);
+  assert.match(runs, /<th>Effort<\/th>/);
+  assert.match(runs, /<td>7.2<\/td><td>39<\/td><td>137<\/td><td>Easy<\/td>/);
+  assert.match(runs, /Easy Run — cold/);
+});

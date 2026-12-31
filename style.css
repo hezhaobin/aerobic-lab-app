@@ -12,3 +12,4 @@ table.tests tr.note td{white-space:normal}
 details.explain{margin:8px 0 4px;color:#4d5c56;font-size:14px}details.explain summary{cursor:pointer;color:#21634e;font-weight:600;padding:6px 0}details.explain p{margin:6px 0}footer small{color:#6b7a74}
 button.del{margin-left:6px;padding:2px 9px;min-width:32px;min-height:32px;border:1px solid #c9b3ad;border-radius:6px;background:#fff;color:#8a3b2e;font-size:14px;line-height:1}
 .metrics{flex-wrap:nowrap}.metrics button{flex:1 1 0;min-width:0;padding:11px 4px;white-space:nowrap}
+.legend{flex-wrap:nowrap;gap:4px 14px}.legend span{white-space:nowrap;display:inline-flex;align-items:center}

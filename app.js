@@ -18,7 +18,7 @@ let tab = 'Home';
 let week = 1;
 let metric = 'pm'; // Trends chart: am | pm | focus | sore
 let recordSection = 'checkin'; // Record tab: checkin | runs | test
-const trend = { weeks: 3, offset: 0 }; // Trends window: weeks shown, weeks back from the current week
+const trend = { weeks: 3, offset: 0, table: 'checkins' }; // Trends window: weeks shown, weeks back from the current week, table shown
 let rows = null; // imported FIT records
 
 const save = () => saveState(state);
@@ -191,6 +191,7 @@ function bind() {
     render();
   });
   document.querySelectorAll('[data-range]').forEach(b => b.onclick = () => { trend.weeks = Number(b.dataset.range); render(); });
+  document.querySelectorAll('[data-trendtable]').forEach(b => b.onclick = () => { trend.table = b.dataset.trendtable; render(); });
   document.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => {
     const step = TREND_RANGES.find(r => r.weeks === trend.weeks)?.step || 1;
     trend.offset = Math.max(0, trend.offset + Number(b.dataset.shift) * step);
