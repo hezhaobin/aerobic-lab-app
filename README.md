@@ -36,7 +36,7 @@ To revise: keep plan_id for revisions of the same block, increment integer versi
 
 ## Runs
 
-Record → Runs takes Garmin files, several at once: FIT or ZIP files exported one by one from the Garmin Connect phone app (open a run → export the original), or the Activities CSV from the Garmin Connect website (filter Running → Export CSV). A FIT file gives date, start time, distance, moving time (gaps over 15 s count as pauses) and average and maximum HR, but no title. The same activity imported both ways is kept once: runs match by start time, or by date and distance within 2% / 0.15 km. Imported runs replace manual runs on the same day and keep their RPE and notes. Manual runs can be deleted (✕); imported runs cannot, since the next import would restore them.
+Record → Runs takes Garmin files, several at once: FIT or ZIP files exported one by one from the Garmin Connect phone app (open a run → export the original), or the Activities CSV from the Garmin Connect website (filter Running → Export CSV). A FIT file gives date, start time, distance, moving time (gaps over 15 s count as pauses) and average and maximum HR, but no title. The same activity imported both ways is kept once: runs match by start time to the minute (however it is formatted), or by date and distance within 2% / 0.15 km, and an import merges any stored copies of one run. Track Running distances, which Garmin gives in metres, are converted to km. Imported runs replace manual runs on the same day and keep their RPE and notes. Any run can be deleted (✕); a deleted Garmin run comes back if a later import includes it. RPE is entered only for manual runs and is not shown in the Runs table.
 
 ## Submaximal tests
 

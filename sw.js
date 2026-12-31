@@ -1,6 +1,6 @@
 // Bump VERSION and set RELEASED (the date) whenever any cached file changes; old caches are deleted
 // on activate. The page reads both back from the cache name to show the installed app version.
-const VERSION = 15;
+const VERSION = 16;
 const RELEASED = '2026-12-30';
 const CACHE_PREFIX = 'aerobic-lab-';
 const CACHE = `${CACHE_PREFIX}v${VERSION}-${RELEASED}`;

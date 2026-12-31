@@ -6,7 +6,7 @@ import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinVal
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
-import { garminRuns, mergeRuns, deleteManualRun, fitRun } from './lib/runs.js';
+import { garminRuns, mergeRuns, deleteRun, fitRun } from './lib/runs.js';
 
 const $ = s => document.querySelector(s);
 const val = (f, n) => f.get(n);
@@ -299,12 +299,14 @@ function bind() {
   };
   document.querySelectorAll('[data-delrun]').forEach(b => b.onclick = async () => {
     const run = state.activities[Number(b.dataset.delrun)];
-    if (!run || !confirm(`Delete the manual run on ${run.date} (${run.km} km)? This can't be undone.`)) return;
+    const garmin = run?.source === 'garmin';
+    if (!run || !confirm(`Delete the ${garmin ? 'Garmin' : 'manual'} run on ${run.date} (${run.km} km)? This can't be undone.`
+      + (garmin ? ' It will come back if you import a Garmin file that includes it.' : ''))) return;
     try {
-      state.activities = deleteManualRun(state.activities, Number(b.dataset.delrun)).activities;
+      state.activities = deleteRun(state.activities, Number(b.dataset.delrun)).activities;
       await save();
       render();
-      message(`Deleted the manual run on ${run.date} (${run.km} km).`);
+      message(`Deleted the ${garmin ? 'Garmin' : 'manual'} run on ${run.date} (${run.km} km).`);
     } catch (err) {
       message(err.message);
     }
@@ -326,12 +328,13 @@ function bind() {
       }
     }
     if (!runs.length) { message(`Nothing imported. ${skipped.join('; ')}`); return; }
-    const { activities, added, updated, replaced } = mergeRuns(state.activities, runs);
+    const { activities, added, updated, replaced, duplicates } = mergeRuns(state.activities, runs);
     state.activities = activities;
     await save();
     render();
     message(`Imported ${added} new run${added === 1 ? '' : 's'}; ${updated} already imported and refreshed`
       + (replaced ? `; ${replaced} manual run${replaced === 1 ? '' : 's'} replaced by Garmin data` : '')
+      + (duplicates ? `; ${duplicates} duplicate run${duplicates === 1 ? '' : 's'} merged` : '')
       + (skipped.length ? `. Skipped ${skipped.join('; ')}.` : '.'));
   };
   document.querySelectorAll('[data-day]').forEach(r => r.onclick = () => {

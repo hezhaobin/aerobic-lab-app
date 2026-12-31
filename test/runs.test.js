@@ -146,11 +146,11 @@ test('notes are visible: recent check-ins, runs table and tap-a-day details', as
   const { emptyState } = await import('../lib/state.js');
   const st = emptyState();
   st.activities = runs;
-  assert.match(view('Record', st, 1, 'pm', 'runs'), /<tr class="note"><td colspan="6">windy<\/td><\/tr>/);
+  assert.match(view('Record', st, 1, 'pm', 'runs'), /<tr class="note"><td colspan="5">windy<\/td><\/tr>/);
 });
 
-test('only manual runs can be deleted, and the Runs table offers delete only for them', async () => {
-  const { deleteManualRun } = await import('../lib/runs.js');
+test('any run can be deleted, and every row in the Runs table has a delete button', async () => {
+  const { deleteRun } = await import('../lib/runs.js');
   const { view } = await import('../lib/views.js');
   const { emptyState } = await import('../lib/state.js');
   const acts = [
@@ -158,18 +158,38 @@ test('only manual runs can be deleted, and the Runs table offers delete only for
     { source: 'manual', date: '2026-12-21', km: 4, rpe: 2 },
     { date: '2026-12-20', km: 3 }, // older manual entry without a source
   ];
-  const r = deleteManualRun(acts, 1);
-  assert.equal(r.run.km, 4);
-  assert.deepEqual(r.activities.map(a => a.km), [5.3, 3]);
-  assert.equal(deleteManualRun(acts, 2).activities.length, 2);
-  assert.throws(() => deleteManualRun(acts, 0), /Only manually entered/);
-  assert.throws(() => deleteManualRun(acts, 9), /Only manually entered/);
+  assert.deepEqual(deleteRun(acts, 1).activities.map(a => a.km), [5.3, 3]);
+  assert.deepEqual(deleteRun(acts, 0).activities.map(a => a.km), [4, 3]);
+  assert.throws(() => deleteRun(acts, 9), /no longer there/);
   const st = emptyState();
   st.activities = acts;
   const html = view('Record', st, 1, 'pm', 'runs');
-  assert.equal((html.match(/data-delrun=/g) || []).length, 2);
-  assert.match(html, /data-delrun="1" aria-label="Delete manual run on 2026-12-21, 4 km"/);
-  assert.doesNotMatch(html, /data-delrun="0"/);
+  assert.equal((html.match(/data-delrun=/g) || []).length, 3);
+  assert.match(html, /data-delrun="0" aria-label="Delete run on 2026-12-21, 5.3 km"/);
+  assert.doesNotMatch(html, /<th>RPE<\/th>/);
+});
+
+test('re-import merges the same run stored under differently formatted start times', async () => {
+  const { garminRuns, mergeRuns, startKey } = await import('../lib/runs.js');
+  assert.equal(startKey({ id: 'garmin:2026-12-23 7:23:33' }), '2026-12-23 07:23');
+  assert.equal(startKey({ id: 'garmin:2026-12-23 07:23' }), '2026-12-23 07:23');
+  const stored = [
+    { id: 'garmin:2026-12-23 7:23:33', source: 'garmin', date: '2026-12-23', km: 10.13, title: 'Iowa City - Speed Repeats', rpe: null, notes: '' },
+    { id: 'garmin:2026-12-23 07:23:33', source: 'garmin', date: '2026-12-23', km: 10130, title: 'Run', rpe: null, notes: 'speed workout' },
+    { id: 'garmin:2026-12-25 8:46:42', source: 'garmin', date: '2026-12-25', km: 7.98, title: 'Easy', rpe: 4, notes: '' },
+  ];
+  const csv = 'Activity Type,Date,Title,Distance,Time,Avg HR,Max HR\n'
+    + 'Track Running,2026-12-23 7:23:33,Iowa City - Speed Repeats,"10,130",0:56:24,146,169\n'
+    + 'Running,2026-12-25 8:46:42,Easy,7.98,0:45:00,136,151\n';
+  const r = mergeRuns(stored, garminRuns(csv));
+  assert.equal(r.duplicates, 1);
+  assert.equal(r.added, 0);
+  assert.equal(r.activities.length, 2);
+  const track = r.activities.find(a => a.date === '2026-12-23');
+  assert.equal(track.km, 10.13);
+  assert.equal(track.notes, 'speed workout');
+  assert.equal(track.title, 'Iowa City - Speed Repeats');
+  assert.equal(r.activities.find(a => a.date === '2026-12-25').rpe, 4);
 });
 
 test('fitRun summarises FIT records: local start, distance, moving time, HR', async () => {
