@@ -2,7 +2,8 @@ import { parseFIT, unzipFIT, windowStats } from './fit.js';
 import { dateLocal, pace, appVersion, versionLabel, sharedBackupName } from './lib/util.js';
 import { parsePace, testMetrics, GRADES } from './lib/testmetrics.js';
 import { validate, planStatus } from './lib/plan.js';
-import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues, testValues } from './lib/state.js';
+import { emptyState, withDefaults, validateBackup, normalizeSettings, checkinValues, checkinRecord, testValues } from './lib/state.js';
+import { SCALES, SCORE_KEYS } from './lib/scales.js';
 import { openDB, loadState, saveState } from './lib/db.js';
 import { testsCsv, reviewMarkdown, planIcs } from './lib/exports.js';
 import { nav, view, TREND_RANGES } from './lib/views.js';
@@ -11,7 +12,7 @@ import { garminRuns, mergeRuns, deleteRun, fitRun } from './lib/runs.js';
 const $ = s => document.querySelector(s);
 const val = (f, n) => f.get(n);
 const num = (f, n) => Number(f.get(n));
-const backupReminderInterval = 7 * 24 * 60 * 60 * 1000;
+const backupReminderInterval = 14 * 24 * 60 * 60 * 1000; // Home shows a one-line nudge after 2 weeks without a backup
 
 let state = emptyState();
 let tab = 'Home';
@@ -99,6 +100,8 @@ function updateBackupStatus() {
     const hasRecords = state.tests.length || state.recovery.length || state.activities.length
       || Object.keys(state.completed).length;
     reminder.hidden = !hasRecords || (hasBackup && now - lastBackup < backupReminderInterval);
+    const age = $('#backup-age');
+    if (age) age.textContent = hasBackup ? `Last backup ${Math.floor((now - lastBackup) / 86400000)} days ago` : 'No backup yet';
   }
 }
 
@@ -264,10 +267,28 @@ function bind() {
     };
   }
   if ($('#recform')) {
+    const describe = key => {
+      const picked = document.querySelector(`input[name="${key}"]:checked`);
+      const [word, desc] = picked ? SCALES[key][picked.value - 1] : [];
+      $(`#${key}-desc`).textContent = picked ? `${word}: ${desc}` : 'Not rated';
+      document.querySelectorAll(`input[name="${key}"]`).forEach(i => { i.dataset.was = i.checked ? '1' : ''; });
+    };
+    document.querySelectorAll('.rate input').forEach(i => i.onclick = () => {
+      if (i.dataset.was === '1') i.checked = false; // tap the chosen rating again to clear it
+      describe(i.name);
+    });
     const fillCheckin = () => {
-      const date = $('#date').value, { exists, values } = checkinValues(state.recovery, date);
-      for (const [k, v] of Object.entries(values)) $('#' + k).value = v;
-      $('#checkinstatus').textContent = exists ? `Editing the saved check-in for ${date}. Saving replaces it.` : (date ? `No check-in saved for ${date} yet.` : '');
+      const date = $('#date').value, { exists, values, old } = checkinValues(state.recovery, date);
+      for (const [k, v] of Object.entries(values)) {
+        if (SCORE_KEYS.includes(k)) {
+          document.querySelectorAll(`input[name="${k}"]`).forEach(i => { i.checked = i.value === v; });
+          describe(k);
+        } else $('#' + k).value = v;
+      }
+      const oldText = Object.entries(old).map(([k, v]) => `${{ am: '10 am', pm: '3 pm', focus: 'focus', sore: 'soreness' }[k]} ${v}/10`).join(', ');
+      $('#checkinstatus').textContent = !exists ? (date ? `No check-in saved for ${date} yet.` : '')
+        : `Editing the saved check-in for ${date}. Saving replaces it.`
+          + (oldText ? ` Rated on the old 0–10 scale: ${oldText}. Rate again on the new scale; anything left unrated keeps its old value.` : '');
       $('#recsave').textContent = exists ? 'Update daily record' : 'Save daily record';
     };
     $('#date').onchange = fillCheckin;
@@ -280,13 +301,23 @@ function bind() {
   }
   if ($('#recform')) $('#recform').onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(e.target), r = { date: val(f, 'date'), notes: val(f, 'notes') };
-    for (const n of ['am', 'pm', 'focus', 'sore', 'sleep', 'resthr', 'vo2']) r[n] = val(f, n) === '' ? null : num(f, n);
+    const f = new FormData(e.target), form = { date: val(f, 'date'), notes: val(f, 'notes') };
+    const fields = ['am', 'pm', 'focus', 'sore', 'sleep', 'resthr', 'vo2'];
+    for (const n of fields) form[n] = val(f, n) == null || val(f, n) === '' ? null : num(f, n); // unrated radios are absent
+    if (fields.every(n => form[n] == null) && !form.notes) {
+      $('#checkinstatus').textContent = 'Enter at least one value before saving.';
+      return;
+    }
+    const r = checkinRecord(form, state.recovery.find(x => x.date === form.date));
     state.recovery = state.recovery.filter(x => x.date !== r.date);
     state.recovery.push(r);
     await save();
-    tab = 'Trends';
     render();
+    // render() reloads today's record into the form; say what was saved and what is still open
+    $('#date').value = r.date;
+    $('#date').dispatchEvent(new Event('change'));
+    const missing = [['am', '10 am'], ['pm', '3 pm'], ['focus', 'focus'], ['sore', 'soreness'], ['sleep', 'sleep']].filter(([k]) => r[k] == null && r.old10?.[k] == null).map(([, l]) => l);
+    $('#checkinstatus').textContent = `Saved the check-in for ${r.date}.` + (missing.length ? ` Still to fill in: ${missing.join(', ')}.` : '');
   };
   if ($('#activityform')) $('#activityform').onsubmit = async e => {
     e.preventDefault();

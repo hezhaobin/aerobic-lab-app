@@ -82,7 +82,7 @@ test('tabs: check-in, runs and the submax test live under Record, admin has no d
   assert.match(view('Home', st, 1), /data-tab="Record" data-record="test"/);
   assert.doesNotMatch(view('Admin', st, 1), /garmincsv|activityform|recform|testform/);
   assert.match(view('Admin', st, 1), /id="settingsform"/);
-  assert.match(view('Home', st, 1), /data-tab="Admin">Go to backups/);
+  assert.match(view('Home', st, 1), /class="linkish" data-tab="Admin">Back up/);
 });
 
 test('imported runs override manual runs on the same day, keeping their RPE and notes', () => {

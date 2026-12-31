@@ -144,7 +144,9 @@ test('checkinValues loads a saved day, blanks otherwise', () => {
   const rec = [{ date: '2026-12-22', am: 7, pm: 5, focus: 6, sore: 3, sleep: 7.5, resthr: null, notes: 'cold run felt heavy' }];
   const hit = checkinValues(rec, '2026-12-22');
   assert.equal(hit.exists, true);
-  assert.equal(hit.values.am, '7');
+  assert.equal(hit.values.am, ''); // a 0–10 day is re-rated on the 1–5 scale
+  assert.deepEqual(hit.old, { am: 7, pm: 5, focus: 6, sore: 3 });
+  assert.equal(checkinValues([{ ...rec[0], scale: 5, am: 4 }], '2026-12-22').values.am, '4');
   assert.equal(hit.values.sleep, '7.5');
   assert.equal(hit.values.resthr, '');
   assert.equal(hit.values.vo2, '');
@@ -183,4 +185,22 @@ test('shared backup file is a dated .txt that Restore accepts', async () => {
   const html = view('Admin', emptyState(), 1);
   assert.match(html, /id="sharebackup" hidden/);
   assert.match(html, /id="restore"[^>]*accept="[^"]*\.txt/);
+});
+
+test('check-in form allows a partial entry and missing values show as dashes', async () => {
+  const { view } = await import('../lib/views.js');
+  const { emptyState, checkinValues } = await import('../lib/state.js');
+  const st = emptyState();
+  const form = view('Record', st, 1, 'pm', 'checkin');
+  const formHtml = form.slice(form.indexOf('<form id="recform">'), form.indexOf('</form>'));
+  assert.doesNotMatch(formHtml.replace(/id="date"[^>]*>/, ''), /required/);
+  const today = new Date(); const p = n => String(n).padStart(2, '0');
+  const d = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}`;
+  st.recovery = [{ date: d, scale: 5, am: 4, pm: null, focus: null, sore: null, sleep: null, notes: '' }];
+  assert.equal(checkinValues(st.recovery, d).values.am, '4');
+  assert.equal(checkinValues(st.recovery, d).values.pm, '');
+  const trends = view('Trends', st, 1, 'am', 'checkin', { weeks: 3, offset: 0, table: 'checkins' });
+  assert.match(trends, /<td>4<\/td><td>—<\/td><td>—<\/td><td>—<\/td>/);
+  assert.doesNotMatch(trends, />null</);
+  assert.doesNotMatch(view('Home', st, 1), /null\/10/);
 });

@@ -1,12 +1,12 @@
 // Bump VERSION and set RELEASED (the date) whenever any cached file changes; old caches are deleted
 // on activate. The page reads both back from the cache name to show the installed app version.
-const VERSION = 17;
-const RELEASED = '2026-12-30';
+const VERSION = 18;
+const RELEASED = '2026-12-31';
 const CACHE_PREFIX = 'aerobic-lab-';
 const CACHE = `${CACHE_PREFIX}v${VERSION}-${RELEASED}`;
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './fit.js',
-  './lib/util.js', './lib/plan.js', './lib/state.js', './lib/db.js', './lib/exports.js', './lib/views.js', './lib/runs.js', './lib/testmetrics.js',
+  './lib/util.js', './lib/plan.js', './lib/state.js', './lib/db.js', './lib/exports.js', './lib/views.js', './lib/runs.js', './lib/testmetrics.js', './lib/scales.js',
   './plan.json', './manifest.json', './icon-192.png', './icon-512.png',
 ];
 // Only these paths are ever cached, so the cache cannot grow beyond the shell.
