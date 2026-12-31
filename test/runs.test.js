@@ -220,3 +220,31 @@ test('the Runs import takes CSV, FIT and ZIP, several at once', async () => {
   const { emptyState } = await import('../lib/state.js');
   assert.match(view('Record', emptyState(), 1, 'pm', 'runs'), /id="garmincsv" type="file" accept="\.csv,text\/csv,\.fit,\.zip" multiple/);
 });
+
+test('Track Running distance in metres is read as km', async () => {
+  const { garminRuns, mergeRuns } = await import('../lib/runs.js');
+  const csv = 'Activity Type,Date,Title,Distance,Time,Avg HR,Max HR\n'
+    + 'Track Running,2026-12-23 7:23:33,Speed Repeats,"10,130",0:56:24,146,169\n'
+    + 'Running,2026-12-25 8:46:42,Easy Run,7.98,0:45:00,136,151\n'
+    + 'Running,2026-12-26 8:00:00,Odd,"5,000",0:30:00,140,150\n';
+  const runs = garminRuns(csv);
+  assert.deepEqual(runs.map(r => r.km), [10.13, 7.98, 5]);
+  // re-importing corrects a run already stored with the bad distance, keeping RPE and notes
+  const bad = [{ ...runs[0], km: 10130, rpe: 6, notes: 'track' }];
+  const { activities } = mergeRuns(bad, runs);
+  const fixed = activities.find(a => a.id === runs[0].id);
+  assert.equal(fixed.km, 10.13);
+  assert.equal(fixed.rpe, 6);
+  assert.equal(fixed.notes, 'track');
+});
+
+test('Trends buttons read 10 am, 3 pm, Focus, Soreness', async () => {
+  const { view, ENERGY_METRICS } = await import('../lib/views.js');
+  const { emptyState } = await import('../lib/state.js');
+  assert.deepEqual(ENERGY_METRICS.map(m => m.label), ['10 am', '3 pm', 'Focus', 'Soreness']);
+  const st = emptyState();
+  st.recovery = [{ date: '2026-12-29', am: 7, pm: 6, focus: 5, sore: 3 }];
+  const html = view('Trends', st, 1, 'sore', 'checkin', { weeks: 3, offset: 0 });
+  assert.match(html, /data-metric="sore"/);
+  assert.match(html, /aria-pressed="true" data-metric="sore">Soreness/);
+});
